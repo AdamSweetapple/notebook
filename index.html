@@ -1008,6 +1008,10 @@ nav button.pin span:first-child{overflow:hidden;text-overflow:ellipsis;white-spa
 .welcome .btn:not(.primary){background:transparent;color:#fff;border-color:#777}
 .welcome .btn:not(.primary):hover{border-color:#fff}
 .welcome .note-line{font-size:13px;color:#bdbdbd;margin-top:18px}
+.welcome .opening{display:flex;align-items:center;gap:12px}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#b9afff;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
 .setup{max-width:680px;margin:0 auto;padding:48px 28px}
 .setup h1{font-size:30px;margin-bottom:8px}
 .setup .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:22px}
@@ -7794,7 +7798,7 @@ const ACT = {
     try { if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') await openStore(new DiskStore(h)); else toast('Permission is needed to read and save your notes.'); }
     catch { ACT.connect(); }
   },
-  'gh-connect'() { const sv = ghSaved(); if (sv && sv.token && !S.store) { try { localStorage.setItem('pn.backend', 'github'); } catch { } return openStore(new GitHubStore(sv)); } ghConnectDialog(); },
+  'gh-connect'() { if (S.store && !S.view) return; const sv = ghSaved(); if (sv && sv.token && !S.store) { renderOpening(`${sv.owner}/${sv.repo}`); try { localStorage.setItem('pn.backend', 'github'); } catch { } return openStore(new GitHubStore(sv)); } ghConnectDialog(); },
   'gh-move'() { ghConnectDialog({ move: true }); },
   async 'gh-forget'() { if (!confirm('Remove the GitHub token from this browser? Your notes stay in the repository; you’ll need the token to open them here again.')) return; await flushSave(); try { localStorage.removeItem('pn.gh'); localStorage.removeItem('pn.backend'); } catch { } S.store = null; S.view = null; S.hist = []; renderWelcome(); },
   async 'browser-mode'() { Mem.load(); try { localStorage.setItem('pn.backend', 'browser'); } catch { } await openStore(Mem); },
@@ -8479,6 +8483,10 @@ function renderWelcome() {
     <p class="note-line">${can ? 'A folder keeps everything on this computer. A private GitHub repository works on every device, including your phone.' : 'On this device, open your notes from a private GitHub repository, or try it in browser storage first.'}</p>
   </div></div>`;
 }
+// shown while a saved GitHub notebook opens, so there's no button to press (pressing it used to start a second connection)
+function renderOpening(name) {
+  $('#app').innerHTML = `<div class="welcome"><div class="card"><h1>Opening your <em>notebook.</em></h1><p class="opening" role="status"><span class="spin" aria-hidden="true"></span>Connecting to ${esc(name)} on GitHub…</p></div></div>`;
+}
 async function detectFolders() {
   let dirs = []; try { dirs = await S.store.dirs(); } catch { }
   const D = DEFAULT_CFG.folders;
@@ -8495,7 +8503,7 @@ async function renderSetup() {
 }
 async function openStore(store) {
   S.store = store; S.hist = []; S.notified = new Set();
-  try { await loadCfg(); } catch { toast('That folder could not be read.'); S.store = null; return renderWelcome(); }
+  try { await loadCfg(); } catch (e) { toast(store.kind === 'github' ? (isNetErr(e) ? 'Couldn’t reach GitHub. Check your connection, then press Reopen.' : e.message) : 'That folder could not be read.'); S.store = null; return renderWelcome(); }
   if (!S.cfg.setupDone) return renderSetup();
   await loadVault(); await start();
 }
@@ -8515,8 +8523,9 @@ async function start() {
 }
 async function boot() {
   applyUI();
-  renderWelcome();
   let backend = null; try { backend = localStorage.getItem('pn.backend'); } catch { }
+  if (backend === 'github' && ghSaved()) { const g = ghSaved(); renderOpening(`${g.owner}/${g.repo}`); return openStore(new GitHubStore(g)); }
+  renderWelcome();
   const saved = await idbGet('root');
   if (saved) {
     S.savedHandle = saved;
@@ -8524,7 +8533,6 @@ async function boot() {
     renderWelcome();
   }
   if (backend === 'browser') { Mem.load(); return openStore(Mem); }
-  if (backend === 'github' && ghSaved()) return openStore(new GitHubStore(ghSaved()));
 }
 // hosted copy: keep the app itself on the device so it opens with no signal
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
