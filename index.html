@@ -1584,6 +1584,7 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
   .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:46;width:56px;height:56px;border-radius:18px;border:0;background:var(--accent);color:#fff;box-shadow:0 6px 18px rgba(109,90,230,.4);cursor:pointer;padding:0}
   .fab svg{width:26px;height:26px}
   .fab:active{transform:scale(.96)}
+  body:has(#toasts .toast) .fab{bottom:calc(env(safe-area-inset-bottom) + 136px)}
   body:has(textarea:focus,input[type=text]:focus,input:not([type]):focus,[contenteditable]:focus) .fab,body.m-nav .fab,body:has(#modal-root.on) .fab{display:none}
   body:has(textarea:focus,input[type=text]:focus,input:not([type]):focus,[contenteditable]:focus) .tabbar{display:none} /* out of the way while typing */
   .page,.page.wide{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}
