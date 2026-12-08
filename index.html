@@ -1673,6 +1673,7 @@ button.rv-d{background:none;border:0;cursor:pointer;text-decoration:underline;te
 .cap-k{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);cursor:pointer}
 .cap-k[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .cap-sheet textarea{width:100%;box-sizing:border-box;font-size:16px}
+.cap-w{display:flex;align-items:center;gap:8px}.cap-w[hidden]{display:none}.cap-w input{width:9ch;font-size:28px;font-weight:600;padding:8px 12px;text-align:right;font-variant-numeric:tabular-nums}.cap-w span{font-size:18px;color:var(--mute)}
 .cap-hint{display:block;color:var(--mute);margin-top:8px;font-size:12.5px}
 .cap-h{margin-bottom:12px}
 @media (max-width:760px){
@@ -4019,7 +4020,7 @@ function newNoteDialog({ type = 'note', name = '', folder = '', area = '' } = {}
   nameIn.onkeydown = e => { if (e.key === 'Enter') create(); };
 }
 // quick capture: tap +, type, Save. Thoughts go to the Inbox, tasks to today's actions, meals to today's food log.
-const CAP_KINDS = [['thought', 'Thought', 'Saved to your Inbox'], ['task', 'Task', 'Added to today’s actions. Add a date with @tomorrow, @fri or @+3d'], ['meal', 'Meal', 'Added to the log in today’s journal'], ['log', 'Log', 'A time-stamped line in today’s journal'], ['tp', 'Talking point', 'Saved on their page to raise next time']];
+const CAP_KINDS = [['thought', 'Thought', 'Saved to your Inbox'], ['task', 'Task', 'Added to today’s actions. Add a date with @tomorrow, @fri or @+3d'], ['meal', 'Meal', 'Added to the log in today’s journal'], ['weight', 'Weight', 'Saved as today’s weight'], ['log', 'Log', 'A time-stamped line in today’s journal'], ['tp', 'Talking point', 'Saved on their page to raise next time']];
 const CAP_OLD = { inbox: 'thought', task: 'task', log: 'log', tp: 'tp' };
 function captureDialog(kind) {
   let k = kind || UI.capKind || CAP_OLD[S.cfg.captureDefault] || 'thought';
@@ -4027,14 +4028,22 @@ function captureDialog(kind) {
   const m = modal(`<h2 class="cap-h">Capture</h2>
     <div class="cap-kinds" role="radiogroup" aria-label="What is it">${CAP_KINDS.map(([v, l]) => `<button type="button" role="radio" class="cap-k" data-k="${v}" aria-checked="${v === k}">${l}</button>`).join('')}</div>
     <textarea id="qc" rows="3" autofocus></textarea>
+    <div class="cap-w" hidden><input type="text" id="qc-w" inputmode="decimal" autocomplete="off" placeholder="88.6" aria-label="Weight in kg"><span>kg</span></div>
     <div class="tc-who" style="margin-top:8px" hidden><input type="text" id="qc-who" list="tp-people" placeholder="Who to raise it with…" aria-label="Person">${peopleList()}</div>
     <small class="cap-hint" id="qc-hint"></small>
     <div class="foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" id="qc-ok">Save</button></div>`, { cls: 'cap-sheet' });
-  const ta = $('#qc', m), who = $('.tc-who', m), hint = $('#qc-hint', m);
-  const setK = v => { k = v; $$('.cap-k', m).forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === v))); ta.placeholder = ph[v]; who.hidden = v !== 'tp'; hint.textContent = CAP_KINDS.find(x => x[0] === v)[2]; };
+  const ta = $('#qc', m), who = $('.tc-who', m), hint = $('#qc-hint', m), wbox = $('.cap-w', m), win = $('#qc-w', m);
+  const wHint = () => { const b = bodyStats(), l = b.last, t = b.todayRow.weight; if (t && !win.value) win.value = fmtKm(t); const bits = [t ? 'Saving replaces today’s weight' : 'Saved as today’s weight']; if (l && l.date !== ymd()) bits.push(`last ${fmtKm(l.weight)} kg ${lowRel(relDay(l.date))}`); if (b.goal) bits.push(`goal ${fmtKm(b.goal)} kg`); return bits.join(' · '); };
+  const setK = v => { k = v; $$('.cap-k', m).forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === v))); ta.placeholder = ph[v] || ''; who.hidden = v !== 'tp'; ta.hidden = v === 'weight'; wbox.hidden = v !== 'weight'; hint.textContent = v === 'weight' ? wHint() : CAP_KINDS.find(x => x[0] === v)[2]; };
   setK(k);
-  $$('.cap-k', m).forEach(b => b.onclick = () => { setK(b.dataset.k); ta.focus(); });
+  const focusIn = () => (k === 'weight' ? win : ta).focus();
+  $$('.cap-k', m).forEach(b => b.onclick = () => { setK(b.dataset.k); focusIn(); });
+  if (k === 'weight') setTimeout(focusIn, 50);
   const save = async () => {
+    if (k === 'weight') {
+      const kg = parseWeight(win.value); if (!kg) { win.focus(); toast('Type your weight in kg, like 88.6'); return; }
+      closeModal(); UI.capKind = k; saveUI(); await saveWeightToday(kg); await refreshView(); return;
+    }
     const text = ta.value.trim(); if (!text) { ta.focus(); return; }
     const one = text.replace(/\n+/g, ' ');
     if (k === 'tp') { const w = $('#qc-who', m).value.trim(); if (!w) { $('#qc-who', m).focus(); toast('Who should this be raised with?'); return; } const p = await addTalkingPoint(w, text); closeModal(); toast(`Talking point added for ${p ? p.name : w}`); UI.capKind = k; saveUI(); await refreshView(); return; }
@@ -4045,6 +4054,7 @@ function captureDialog(kind) {
     await refreshView();
   };
   $('#qc-ok', m).onclick = save;
+  win.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); save(); } };
   ta.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (!e.shiftKey && k !== 'thought'))) { e.preventDefault(); save(); } };
 }
 
@@ -4148,8 +4158,13 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-nutrition';
+const APP_VERSION = '2026.12.08-weight';
 const CHANGES = [
+  { v: '2026.12.08-weight', title: 'Quick weigh-in', items: [
+    'Quick capture has a Weight option: tap +, Weight, type the number and Save. It goes into today’s journal and shows on Progress and Nutrition.',
+    'It shows your last weigh-in and goal as you type, and takes kg, lb or stone.',
+    'Weigh-ins from Calories Club and Liftosaur still arrive with the evening sync.'
+  ] },
   { v: '2026.12.08-nutrition', title: 'Nutrition', items: [
     'Training has a new Nutrition tab: each day’s meals from Calories Club, with calories, protein, carbs and fat against your targets.',
     'Day-by-day bars for calories and protein, your averages, how often you hit protein, and where your calories come from.',
@@ -4174,7 +4189,7 @@ const CHANGES = [
   ] },
   { v: '2026.12.08-capture', title: 'Capture in two taps', items: [
     'On your phone, a + button sits above the bottom bar on every page. Tap it, type or dictate, and Save.',
-    'Choose Thought (goes to your Inbox), Task (today’s actions, add @fri or @tomorrow for a date), Meal (logged in today’s journal), Log or Talking point. It remembers the last one you used.',
+    'Choose Thought (goes to your Inbox), Task (today’s actions, add @fri or @tomorrow for a date), Meal (logged in today’s journal), Weight, Log or Talking point. It remembers the last one you used.',
     'On a computer, Quick capture in the side menu and Alt N open the same box.'
   ] },
   { v: '2026.12.08-block', title: 'Your marathon block', items: [
@@ -7095,6 +7110,18 @@ function trainingSetupDialog() {
     Object.assign(trCfg(), { race: v('#ts-race'), raceDate: v('#ts-date'), goal: v('#ts-goal'), planStart: v('#ts-start'), planWeeks: v('#ts-weeks'), easyHr: v('#ts-hr'), goalWeight: v('#ts-wt'), kcal: v('#ts-kcal'), protein: v('#ts-prot'), carbs: v('#ts-carbs'), fat: v('#ts-fat'), words: v('#ts-words') });
     await saveCfg(); closeModal(); toast('Training set up saved'); renderNav(); renderMain();
   };
+}
+// weight typed as 88.6, 88,6 or 88.6 kg (lb and stone converted), kept in today's journal front matter
+function parseWeight(v) {
+  const s = String(v || '').trim().toLowerCase().replace(',', '.');
+  let m = /^(\d{1,2})\s*st(?:one)?s?\s*(\d{1,2}(?:\.\d+)?)?\s*(?:lbs?)?$/.exec(s), kg = 0;
+  if (m) kg = (+m[1] * 14 + (+m[2] || 0)) * 0.45359237;
+  else if ((m = /^(\d{2,3}(?:\.\d+)?)\s*(kg|kgs|lb|lbs)?$/.exec(s))) kg = /^lb/.test(m[2] || '') ? +m[1] * 0.45359237 : +m[1];
+  kg = Math.round(kg * 10) / 10; return kg >= 30 && kg <= 250 ? kg : 0;
+}
+async function saveWeightToday(kg) {
+  const prev = bodySeries().filter(x => x.weight && x.date < ymd()).pop(), n = await ensureDaily();
+  await undoable([n.path], `Weight ${fmtKm(kg)} kg saved${prev ? ` (${kg <= prev.weight ? '' : '+'}${fmtKm(kg - prev.weight)} kg since ${lowRel(relDay(prev.date))})` : ''}`, () => saveNote(n.path, setFm(S.notes.get(n.path).text, 'weight', String(kg))));
 }
 async function saveBodyToday() {
   const w = ($('#tb-w') || {}).value, k = ($('#tb-k') || {}).value, p = ($('#tb-p') || {}).value;
