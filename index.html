@@ -759,6 +759,14 @@ body.theme-new .set-tabs{background:var(--canvas)}
 .tfilters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px;align-items:center}
 .tfilters input{flex:1 1 200px;width:auto}
 .tfilters select{width:auto;flex:0 1 auto}
+.tf-more{display:contents}.tf-more>summary{display:none}.tf-sel{display:contents}
+.tf-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700}
+@media (max-width:760px){
+  .tf-more{display:block;flex:0 0 auto}.tf-more>summary{display:inline-flex;align-items:center;gap:6px;list-style:none;cursor:pointer}.tf-more>summary::-webkit-details-marker{display:none}
+  .tf-more[open]{flex:1 1 100%}.tf-more[open]>summary{margin-bottom:8px}
+  .tf-sel{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tf-sel select{width:100%;min-width:0}
+  .tfilters input{flex:1 1 0;min-width:0}
+}
 .bulk-bar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;margin:10px 0;background:var(--ink);color:var(--bg)}
 .bulk-bar .btn{background:var(--bg);color:var(--ink)}
 .bulk-bar .btn.primary{background:var(--accent);color:var(--on-accent)}
@@ -1521,6 +1529,111 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
   .fx-pill{bottom:calc(env(safe-area-inset-bottom) + 72px);left:12px}
   .side .side-foot{padding-bottom:8px}
 }
+/* ================= 2026 refresh: calm, light and phone-first. Layered over the refreshed look ================= */
+body.theme-new{
+  --accent:#6d5ae6;--accent-d:#5a47d6;--on-accent:#fff;
+  --bg:#ffffff;--canvas:#f6f5fb;--card:#ffffff;--panel:#f1effa;--line:#e7e4f2;--grey:#eceaf5;
+  --ink:#1b1830;--text:#3a3752;--mute:#6b6883;--hl:#efecff;
+  --side:#fbfaff;--side-2:#efecff;--side-text:#2f2b4a;--side-mute:#7a7695;
+  --r:18px;--rs:12px;--pill:999px;
+  --shadow:0 1px 2px rgba(40,30,90,.04),0 4px 16px rgba(40,30,90,.05);
+  --shadow-up:0 2px 6px rgba(40,30,90,.06),0 12px 28px rgba(40,30,90,.08);
+  --ring:0 0 0 3px rgba(109,90,230,.28);
+  font-size:15.5px
+}
+@media (prefers-color-scheme:dark){body.theme-new{
+  --accent:#8b7bff;--accent-d:#7a69f5;--on-accent:#120f24;
+  --bg:#17151f;--canvas:#100f16;--card:#1a1824;--panel:#22202e;--line:#2e2b3d;--grey:#28253a;
+  --ink:#f6f4ff;--text:#dcd9ea;--mute:#a19db8;--hl:#2a2550;
+  --side:#14121c;--side-2:#262241;--side-text:#e9e6fb;--side-mute:#9c97b8;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);--shadow-up:0 10px 30px rgba(0,0,0,.45)
+}}
+body.theme-new :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.theme-new .page-head h1{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;font-size:38px}
+body.theme-new .page-head h1.sans{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:-.02em}
+body.theme-new .sub{font-size:14.5px}
+/* side menu: light, with a soft violet pill for the page you're on */
+body.theme-new .side{background:var(--side);border-right:1px solid var(--line)}
+body.theme-new .brand,body.theme-new .brand .bn{color:var(--ink)}
+body.theme-new .rail-t{color:var(--mute)}
+body.theme-new .side .find{background:var(--card);border:1px solid var(--line);color:var(--mute)}
+body.theme-new .side .find kbd{color:var(--mute)}
+body.theme-new nav button{color:var(--side-text);font-weight:500}
+body.theme-new nav button .ni{color:var(--side-mute);opacity:1}
+body.theme-new nav button:hover{background:var(--side-2)}
+body.theme-new nav button.on{background:var(--hl);color:var(--accent-d);font-weight:650}
+body.theme-new nav button.on .ni{color:var(--accent)}
+body.theme-new nav .n{color:var(--side-mute)}
+body.theme-new nav .n.hot{background:var(--accent);color:#fff}
+body.theme-new .nav-gh,body.theme-new .nav-gl{color:var(--side-mute)}
+body.theme-new .nav-bottom,body.theme-new .side-foot{border-top-color:var(--line)}
+body.theme-new .side-foot,body.theme-new .side-foot button{color:var(--side-mute)}
+body.theme-new .ni.letter{background:var(--hl);color:var(--accent-d);border-color:transparent;border-radius:6px}
+@media (prefers-color-scheme:dark){body.theme-new nav button.on{color:#fff}}
+/* cards: rounder, borderless, a soft shadow; section titles in sentence case */
+body.theme-new .block,body.theme-new .links{border:0;border-radius:var(--r);padding:18px 18px 12px;box-shadow:var(--shadow)}
+body.theme-new .block>h2.sec,body.theme-new .links>h2.sec{font-size:16px;text-transform:none;letter-spacing:-.01em;color:var(--ink);font-weight:650;margin-bottom:12px}
+body.theme-new .block>h2.sec small,body.theme-new .links>h2.sec small,body.theme-new .block>h2.sec a,body.theme-new .block>h2.sec button:not(.fold-i){font-size:13px;font-weight:500;color:var(--mute)}
+body.theme-new .fold-i{border-top-color:var(--mute);opacity:.6;transform:scale(.85)}
+body.theme-new .folded>h2.sec .fold-i{transform:rotate(-90deg) scale(.85)}
+body.theme-new .page>.list,body.theme-new .page>.dec-g,body.theme-new .page>.empty{border:0;border-radius:var(--r)}
+/* empty states: quiet text, not grey boxes */
+body.theme-new .empty{background:transparent;border:0;padding:4px 0 8px;color:var(--mute);font-size:14.5px;line-height:1.55}
+body.theme-new .page>.empty{padding:18px}
+/* buttons, chips and fields */
+body.theme-new .btn{border-radius:var(--rs);font-weight:550;box-shadow:none}
+body.theme-new .btn.primary{box-shadow:0 2px 8px rgba(109,90,230,.28)}
+body.theme-new .btn.small{border-radius:10px}
+body.theme-new .seg{border-radius:var(--rs);background:var(--panel);padding:3px;border:0;gap:2px}
+body.theme-new .seg button{border:0;border-radius:9px;background:transparent;color:var(--mute);font-weight:550}
+body.theme-new .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(40,30,90,.12)}
+body.theme-new .chip,body.theme-new .tag{border-radius:var(--pill);padding:1px 9px;background:var(--panel)}
+body.theme-new .achips .btn,body.theme-new .achips button{border-radius:var(--pill)}
+body.theme-new input[type=text],body.theme-new input[type=url],body.theme-new input[type=password],body.theme-new input[type=date],body.theme-new input[type=time],body.theme-new input[type=number],body.theme-new select,body.theme-new textarea:not(#ed):not(.blk-ed){border-radius:var(--rs);background:var(--card);border-color:var(--line)}
+body.theme-new input:focus,body.theme-new select:focus,body.theme-new textarea:focus{border-color:var(--accent);box-shadow:var(--ring);outline:0}
+body.theme-new input[type=checkbox],body.theme-new input[type=radio]{accent-color:var(--accent)}
+body.theme-new .task-row,body.theme-new .item{border-bottom-color:var(--line)}
+body.theme-new .task-row:last-child,body.theme-new .item:last-child{border-bottom:0}
+body.theme-new .hero-m{border:0;border-radius:var(--rs);background:var(--card);box-shadow:var(--shadow)}
+body.theme-new .hero-m.live{background:var(--hl)}
+body.theme-new .modal{border-radius:20px;border:0;box-shadow:var(--shadow-up)}
+body.theme-new .pop-menu{border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow-up);padding:6px}
+body.theme-new .pop-menu button{border-radius:9px}
+body.theme-new .toast{border-radius:14px}
+body.theme-new .vtabs button{border:0;background:var(--card);box-shadow:var(--shadow);font-weight:550}
+body.theme-new .vtabs button.on{background:var(--accent);color:var(--on-accent);box-shadow:0 2px 8px rgba(109,90,230,.28)}
+body.theme-new .ntile{border:0;box-shadow:var(--shadow);border-radius:var(--r)}
+body.theme-new .ntile .ni{background:var(--hl);border-radius:10px;padding:7px;width:34px;height:34px;box-sizing:border-box}
+body.theme-new .ntile.hot{background:var(--hl);box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* group labels in sentence case: easier to read than small capitals */
+body.theme-new .grp,body.theme-new .hm-lbl,body.theme-new .frog-l,body.theme-new .lgrp,body.theme-new .ib2-grp,body.theme-new .tl-grp{text-transform:none;letter-spacing:-.005em;font-size:13.5px;font-weight:650}
+body.theme-new .grp{color:var(--ink);margin-top:26px}
+body.theme-new .frog{border:0;border-radius:var(--r);box-shadow:var(--shadow);background:linear-gradient(135deg,var(--card),var(--hl))}
+/* welcome and setup */
+body.theme-new .welcome{background:radial-gradient(120% 80% at 10% 0%,#3b2f86 0%,#1b1830 55%) }
+/* phone */
+@media (max-width:760px){
+  body.theme-new{font-size:16px}
+  body.theme-new .mbar{background:color-mix(in srgb,var(--canvas) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+  body.theme-new .mbar button{color:var(--ink)}
+  body.theme-new .mbar button.mb-cap{color:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(109,90,230,.35)}
+  body.theme-new .mbar .mb-t{color:var(--ink);font-weight:600}
+  body.theme-new .mbar .mark{display:none}
+  body.theme-new .page,body.theme-new .page.wide{padding-left:16px;padding-right:16px;padding-top:14px}
+  body.theme-new .page-head h1,body.theme-new .page-head h1.sans{font-size:30px}
+  body.theme-new .block,body.theme-new .links{padding:16px 16px 10px;margin-bottom:14px}
+  body.theme-new .side{border-right:0}
+  body.theme-new .tabbar{background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line);box-shadow:none}
+  body.theme-new .tabbar button{color:var(--mute);font-weight:550}
+  body.theme-new .tabbar button .ni{width:24px;height:24px;padding:2px 14px;box-sizing:content-box;border-radius:999px;transition:background-color .2s}
+  body.theme-new .tabbar button.on{color:var(--accent-d)}
+  body.theme-new .tabbar button.on .ni{background:var(--hl);color:var(--accent)}
+  body.theme-new .tabbar .tb-n{left:calc(50% + 10px)}
+  body.theme-new .btn{min-height:42px}
+  body.theme-new .btn.small{min-height:36px}
+  .note:has(.note-body.mode-read) .fmt-bar,.note:has(.note-body.mode-overview) .fmt-bar{display:none} /* formatting buttons only while editing */
+}
+@media (prefers-color-scheme:dark) and (max-width:760px){body.theme-new .tabbar button.on{color:#fff}}
 </style>
 </head>
 <body>
@@ -3861,8 +3974,15 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-tidy';
+const APP_VERSION = '2026.12.08-refresh';
 const CHANGES = [
+  { v: '2026.12.08-refresh', title: 'A fresh look', items: [
+    'A lighter, calmer design: a soft lavender background, rounder cards, and a light menu with violet marking the page you’re on.',
+    'On your phone the top bar is see-through, the selected tab in the bottom bar is highlighted, and the formatting buttons only show while you’re editing a note.',
+    'Section titles read normally instead of in small capitals, and empty sections show a short line of text instead of a grey box.',
+    'On Tasks, the filters fold away behind a Filters button on your phone.',
+    'Dark mode follows the same look.'
+  ] },
   { v: '2026.12.08-tidy', title: 'A tidier Notebook', items: [
     'On your phone, a bar along the bottom takes you to Today, Tasks, Notes and Training in one tap. More opens the full menu, and the top bar shows which page you’re on.',
     'A shorter side menu. Related pages now share one entry, with tabs at the top: Week and Plan the week, Weekly and Monthly reviews, Journal and Events, Projects and the timeline, Training and Work and leave, Settings and the Bin.',
@@ -4877,6 +4997,7 @@ function viewTasks() {
     <div class="add-task"><input type="text" id="at-text" placeholder="Add an action…" aria-label="Action"><input type="date" id="at-due" aria-label="Due date"><select id="at-where" aria-label="Add to">${where}</select><button class="btn primary" data-act="add-task">Add action</button></div>
     <div class="tfilters">
       <input type="text" id="tf-q" value="${esc(f.q)}" placeholder="Search actions…" aria-label="Search actions">
+      ${(() => { const nf = ['proj', 'person', 'pri', 'due', 'owed', 'co'].filter(k => f[k]).length; return `<details class="tf-more"${nf || UI.tfOpen || window.matchMedia('(min-width:761px)').matches ? ' open' : ''}><summary class="btn">Filters${nf ? ` <span class="tf-n">${nf}</span>` : ''}</summary><div class="tf-sel">`; })()}
       <select data-tf="proj" aria-label="Project">${opt('', 'All projects and areas', f.proj)}${[...activeProjects(), ...pagesIn('areas')].map(p => opt(p.path, p.name, f.proj)).join('')}</select>
       <select data-tf="person" aria-label="Person">${opt('', 'Anyone', f.person)}${notesIn('people').map(p => opt(p.path, p.name, f.person)).join('')}</select>
       <select data-tf="pri" aria-label="Priority">${opt('', 'Any priority', f.pri)}${opt('high', 'High', f.pri)}${opt('normal', 'Normal', f.pri)}${opt('low', 'Low', f.pri)}</select>
@@ -4884,7 +5005,7 @@ function viewTasks() {
       <select data-tf="owed" aria-label="Who">${opt('', 'Mine and waiting on others', f.owed)}${opt('mine', 'Just mine', f.owed)}${opt('theyowe', 'Waiting on others', f.owed)}${opt('iowe', 'I owe someone', f.owed)}</select>
       ${cos.length || f.co ? `<select data-tf="co" aria-label="Group">${opt('', 'Any group', f.co)}${[...new Set([...cos, ...(f.co ? [f.co] : [])])].map(c => opt(c, c, f.co)).join('')}</select>` : ''}
       <select data-tf="group" aria-label="Group by">${opt('due', 'Group by due date', f.group)}${opt('project', 'Group by project', f.group)}${opt('person', 'Group by person', f.group)}</select>
-      ${filtering ? '<button class="btn small ghost" data-act="tf-clear">Clear filters</button>' : ''}
+      </div></details>${filtering ? '<button class="btn small ghost" data-act="tf-clear">Clear filters</button>' : ''}
     </div>
     ${bulk}
     ${main || `<div class="empty cta" style="margin-top:20px">${filtering ? '<b>No actions match these filters.</b> <button class="btn small" data-act="tf-clear">Clear filters</button>' : '<b>No open actions.</b> Write one in any note as a checkbox line, or add one here. <button class="btn small primary" data-act="focus-input" data-target="#at-text">Add an action</button>'}</div>`}
@@ -8534,6 +8655,7 @@ async function boot() {
   }
   if (backend === 'browser') { Mem.load(); return openStore(Mem); }
 }
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.tf-more') && !window.matchMedia('(min-width:761px)').matches) UI.tfOpen = e.target.open; }, true);
 // hosted copy: keep the app itself on the device so it opens with no signal
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
 setInterval(tick, 30000);
