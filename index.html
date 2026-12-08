@@ -1566,6 +1566,10 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
 .ntile:hover{border-color:var(--accent)}
 .tabbar{display:none}
 .fab{display:none}
+.rv-recap{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--hl);font-size:13.5px}
+.rv-rl{display:flex;gap:10px;align-items:baseline;padding:3px 0;line-height:1.45}
+.rv-d{flex:none;width:34px;color:var(--mute);font-size:12px;font-weight:600;text-align:left;padding:0}
+button.rv-d{background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-family:inherit}
 .cap-kinds{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .cap-k{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);cursor:pointer}
 .cap-k[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
@@ -4044,8 +4048,13 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-capture';
+const APP_VERSION = '2026.12.08-review';
 const CHANGES = [
+  { v: '2026.12.08-review', title: 'A weekly review that fills itself in', items: [
+    'The Reflect step now shows your week: every run and gym session, a line from each day’s journal, and what you were grateful for.',
+    'Wins and What got in the way start filled in from your week: distance and long run, easy heart rate time, outcomes and habits you hit, and sessions you missed. Edit or delete anything.',
+    'Your sessions, journal highlights and gratitude are saved with the review, so you can look back on any week.'
+  ] },
   { v: '2026.12.08-capture', title: 'Capture in two taps', items: [
     'On your phone, a + button sits above the bottom bar on every page. Tap it, type or dictate, and Save.',
     'Choose Thought (goes to your Inbox), Task (today’s actions, add @fri or @tomorrow for a date), Meal (logged in today’s journal), Log or Talking point. It remembers the last one you used.',
@@ -5902,9 +5911,14 @@ function viewReview() {
         ${R.doneWeek.length ? `<details class="talked" style="margin-bottom:12px"><summary>What you got done</summary>${R.doneWeek.slice(0, 30).map(t => `<div>✓ ${esc(plainTask(t))}</div>`).join('')}</details>` : ''}
         ${(() => { const p = planOf(isoWeek(new Date())); return p && p.outcomes.length ? `<div class="grp" style="margin-top:0">This week’s outcomes<span class="tag">${p.outcomes.filter(o => o.done).length} of ${p.outcomes.length}</span></div>${outcomesStrip().replace('<button class="btn small ghost" data-act="nav" data-view="plan">Edit</button>', '')}` : ''; })()}
         ${(() => { const L = weekNumbers(0); return L.length ? `<div class="rv-nums"><div class="grp" style="margin-top:0">Week in numbers</div>${L.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''; })()}
-        <label class="field"><span>Wins this week</span><textarea id="rv-wins" rows="3">${esc(S.rvText && S.rvText.wins || '')}</textarea></label>
-        <label class="field"><span>What got in the way</span><textarea id="rv-block" rows="3">${esc(S.rvText && S.rvText.block || '')}</textarea></label>
-        <label class="field"><span>Focus for next week</span><textarea id="rv-focus" rows="3">${esc(S.rvText && S.rvText.focus || '')}</textarea></label>
+        ${(() => { const W = weekRecap(0); return W.sessions.length || W.highlights.length || W.grateful.length ? `<div class="rv-recap">
+          ${W.sessions.length ? `<div class="grp" style="margin-top:0">Training<span class="tag">${W.sessions.length}</span></div>${W.sessions.map(x => `<div class="rv-rl"><span class="rv-d">${esc(x.day)}</span><span>${TR_ICON[x.kind] || ''} ${esc(x.line.replace(/^(\w+): /, (m, k) => cap1(k) + ': '))}</span></div>`).join('')}` : ''}
+          ${W.highlights.length ? `<div class="grp">From your journal</div>${W.highlights.map(h => `<div class="rv-rl"><button class="src rv-d" data-act="open" data-path="${esc(h.path)}">${esc(h.day)}</button><span>${esc(h.text)}</span></div>`).join('')}` : ''}
+          ${W.grateful.length ? `<div class="grp">Grateful for</div><div class="rv-rl"><span>${W.grateful.map(esc).join(' · ')}</span></div>` : ''}</div>` : ''; })()}
+        ${(() => { if (!S.rvText) { const W = weekRecap(0); S.rvText = { wins: bullets(W.wins), block: bullets(W.block), focus: '', auto: 1 }; } return ''; })()}
+        <label class="field"><span>Wins this week</span><textarea id="rv-wins" rows="${Math.max(3, (S.rvText.wins || '').split('\n').length + 1)}">${esc(S.rvText.wins || '')}</textarea>${S.rvText.auto && (S.rvText.wins || S.rvText.block) ? '<small>Filled in from your week. Edit, add or delete anything.</small>' : ''}</label>
+        <label class="field"><span>What got in the way</span><textarea id="rv-block" rows="${Math.max(3, (S.rvText.block || '').split('\n').length + 1)}">${esc(S.rvText.block || '')}</textarea></label>
+        <label class="field"><span>Focus for next week</span><textarea id="rv-focus" rows="3" placeholder="The two or three things that matter most next week">${esc(S.rvText && S.rvText.focus || '')}</textarea></label>
         <button class="btn primary" data-act="rv-finish">Finish review</button>` }
   ];
   const all = !!UI.rvAll, idx = Math.max(0, Math.min(steps.length - 1, S.rvStep || 0)), st = steps[idx];
@@ -6311,7 +6325,12 @@ async function finishReview() {
     `${plural(R.doneWeek.length, 'action')} done, ${plural(R.meetsWeek.length, 'event')}. Left open: ${plural(R.inbox.length, 'Inbox item')}, ${plural(R.overdue.length, 'overdue action')}, ${R.waiting.length} waiting on others.`, '',
     ...(() => { const p = planOf(wk); return p && p.outcomes.length ? ['## Outcomes', ...p.outcomes.map(o => `- ${o.done ? '✓' : '✗'} ${o.text}`), ''] : []; })(),
     ...(() => { const L = weekNumbers(0); return L.length ? ['## Week in numbers', ...L.map(l => `- ${l}`), ''] : []; })(),
-    ...sec('Wins', txt.wins), ...sec('What got in the way', txt.block), ...sec('Focus for next week', txt.focus)].join('\n');
+    ...sec('Wins', txt.wins), ...sec('What got in the way', txt.block), ...sec('Focus for next week', txt.focus),
+    ...(() => { const W = weekRecap(0), out = [];
+      if (W.sessions.length) out.push('## Training', ...W.sessions.map(x => `- ${x.day}: ${x.line}`), '');
+      if (W.highlights.length) out.push('## Journal highlights', ...W.highlights.map(h => `- ${h.day}: ${h.text} [[${h.k}]]`), '');
+      if (W.grateful.length) out.push('## Grateful for', ...W.grateful.map(g => `- ${g}`), '');
+      return out; })()].join('\n');
   const n = await saveNote(path, body);
   S.cfg.lastReview = ymd(); await saveCfg(); S.rvText = null; S.rvStep = 0; S.rvVisited = new Set();
   toast('Weekly review done and saved', { label: 'Open', fn: () => go({ name: 'note', path: n.path }) });
@@ -7057,6 +7076,38 @@ function shiftFitBlock() {
       <div class="row" style="flex-wrap:nowrap;gap:6px">${c.to ? `<button class="btn small primary" data-act="tr-move" data-path="${esc(c.p.t.path)}" data-line="${c.p.t.line}" data-to="${c.to}">Move to ${esc(relDay(c.to))}</button>` : '<span class="sub" style="margin:0">No better day nearby</span>'}<button class="btn small ghost" data-act="tr-keep" data-key="${esc(c.p.text + '|' + c.k)}">Keep it</button></div></div>`).join('')}
     ${mm.map(m => `<p class="sub tr-warn">${m.off ? 'Next week' : 'This week'} adds up to <b>${fmtKm(m.total)} km</b>, ${m.pct}% more than your ${fmtKm(m.avg)} km average over the last three weeks. Big jumps are when niggles start; most plans build by about 10% a week.</p>`).join('')}</section>`;
 }
+
+// ---------- the week's recap, so the weekly review starts filled in ----------
+// sessions, journal highlights and what you were grateful for, plus draft wins and blockers you can edit
+function weekRecap(off = 0) {
+  const ws = addDays(mondayOf(new Date()), 7 * off), days = [...Array(7)].map((_, i) => ymd(addDays(ws, i))), today = ymd(), upto = days.filter(k => k <= today);
+  const dn = k => DAYS[fromYmd(k).getDay()].slice(0, 3);
+  const w = weekTraining(off), prev = weekTraining(off - 1), ss = w.ss, runs = ss.filter(s => s.kind === 'run'), zone = easyZone();
+  const clip = (t, n = 160) => { t = String(t).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n), at = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? ')); return at > 60 ? cut.slice(0, at + 1) : cut.replace(/\s+\S*$/, '') + '…'; };
+  const highlights = [], grateful = [];
+  for (const k of upto) {
+    const n = dailyMap().get(k); if (!n) continue;
+    const j = sectionLines(n.text, 'Journal').map(l => l.replace(/^\s*[-*+]\s+/, '').trim()).filter(l => l && !/^#/.test(l)).join(' ');
+    if (j) highlights.push({ k, day: dn(k), text: clip(j), path: n.path });
+    for (const g of sectionLines(n.text, 'Grateful for').map(l => l.replace(/^\s*[-*+]\s+(\[.\]\s+)?/, '').trim()).filter(Boolean)) if (!grateful.some(x => x.toLowerCase() === g.toLowerCase())) grateful.push(g);
+  }
+  const plan = upto.flatMap(k => dayPlan(k).plan.map(p => ({ ...p, k })));
+  const missed = plan.filter(p => p.st === 'miss'), outs = (planOf(isoWeek(ws)) || { outcomes: [] }).outcomes;
+  const habits = HB().map(h => { const on = upto.filter(k => (!h.created || k >= h.created) && hbOn(h, fromYmd(k))); return { name: h.name, done: on.filter(k => habitDone(h, k)).length, of: on.length }; }).filter(x => x.of);
+  const wins = [], block = [];
+  if (runs.length) wins.push(`${plural(runs.length, 'run')}, ${fmtKm(w.km)} km${prev.km ? ` (${w.km >= prev.km ? '+' : ''}${fmtKm(w.km - prev.km)} km on last week)` : ''}`);
+  if (w.long >= 15) wins.push(`Long run ${fmtKm(w.long)} km`);
+  const gym = ss.filter(s => s.kind === 'gym'); if (gym.length) wins.push(plural(gym.length, 'gym session'));
+  if (zone) { const rm = runs.reduce((t, s) => t + (s.mins || 0), 0), em = runs.filter(s => s.hr >= zone[0] && s.hr <= zone[1]).reduce((t, s) => t + (s.mins || 0), 0); if (rm && em / rm >= 0.7) wins.push(`${Math.round(em / rm * 100)}% of run time at easy heart rate`); }
+  for (const o of outs.filter(o => o.done)) wins.push(o.text.replace(/\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*$/, ''));
+  for (const h of habits.filter(h => h.of >= 3 && h.done === h.of)) wins.push(`${h.name} every day`);
+  if (missed.length) block.push(`Missed ${missed.map(p => `${p.text} (${dn(p.k)})`).join(', ')}`);
+  for (const o of outs.filter(o => !o.done)) block.push(`Not done: ${o.text.replace(/\s*\[\[([^\]|]+)(?:\|[^\]]*)?\]\]\s*$/, '')}`);
+  for (const h of habits.filter(h => h.of >= 3 && h.done / h.of < 0.5)) block.push(`${h.name} only ${h.done} of ${h.of} days`);
+  const sess = ss.map(s => ({ ...s, day: dn(s.date), line: sessionLine(s).replace(/^- /, '') }));
+  return { ws, days, sessions: sess, highlights, grateful: grateful.slice(0, 8), habits, wins, block };
+}
+const bullets = a => a.map(x => `- ${x}`).join('\n');
 
 // ---------- the week in numbers, for the weekly review ----------
 function weekNumbers(off = 0) {
@@ -8174,7 +8225,7 @@ const ACT = {
   'res-view'(el) { UI.resView = el.dataset.v; saveUI(); renderMain(); },
   'open-res'(el) { const p = el.dataset.path; if (!S.modeFor[p]) S.modeFor[p] = 'read'; go({ name: 'note', path: p }); },
   async 'res-star'(el) { const n = S.notes.get(el.dataset.path); if (!n) return; await saveNote(n.path, setFm(n.text, 'starred', isStarred(n) ? '' : 'yes')); if (S.cur === n.path) { const ta = $('#ed'); if (ta) ta.value = S.notes.get(n.path).text; renderCtx(); } else renderMain(); },
-  'rv-go'(el) { const keep = { wins: ($('#rv-wins') || {}).value, block: ($('#rv-block') || {}).value, focus: ($('#rv-focus') || {}).value }; if (keep.wins !== undefined) S.rvText = keep; S.rvStep = +el.dataset.i; UI.rvAll = false; saveUI(); renderMain(); $('#main').scrollTop = 0; },
+  'rv-go'(el) { const keep = { wins: ($('#rv-wins') || {}).value, block: ($('#rv-block') || {}).value, focus: ($('#rv-focus') || {}).value }; if (keep.wins !== undefined) S.rvText = { ...keep, auto: S.rvText && S.rvText.auto }; S.rvStep = +el.dataset.i; UI.rvAll = false; saveUI(); renderMain(); $('#main').scrollTop = 0; },
   'rv-mode'(el) { UI.rvAll = el.dataset.v === 'all'; saveUI(); renderMain(); },
   'rv-finish'() { finishReview(); },
   'sq-type'(el) { SQ().type = el.dataset.t; renderMain(); const q = $('#sq-q'); if (q) q.focus(); },
