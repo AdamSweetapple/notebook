@@ -1498,6 +1498,24 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
 .pg-split>span:first-child{color:var(--mute)}.pg-split>span:last-child{color:var(--mute);text-align:right}
 .pg-sb{height:12px;background:var(--panel);border-radius:3px;overflow:hidden}.pg-sb span{display:block;height:100%;background:color-mix(in srgb,var(--accent) 50%,var(--bg));border-radius:3px}
 .pg-split.best .pg-sb span{background:var(--accent)}
+/* nutrition */
+.nu-dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.nu-dh h2{text-align:center;flex:1}.nu-dh h2 small{display:block;margin:2px 0 0}
+.nu-row{margin:0 0 10px}.nu-rl{display:flex;align-items:baseline;gap:8px;font-size:13px;margin-bottom:4px}.nu-rl b{min-width:64px}.nu-rl span{color:var(--mute);font-variant-numeric:tabular-nums}.nu-rl strong{color:var(--ink);font-weight:700}
+.nu-rl small{margin-left:auto;color:var(--mute);font-size:12px}.nu-row.big .nu-rl strong{font-size:22px;letter-spacing:-.02em}.nu-row.big .nu-track{height:12px}
+.nu-row.over .nu-rl small{color:#c2410c}.nu-row.hit .nu-rl small{color:#15803d;font-weight:600}
+.nu-track{height:8px;border-radius:6px;background:var(--panel);overflow:hidden}.nu-track span{display:block;height:100%;border-radius:6px}
+.nu-kcal span,.nu-protein{background:var(--accent)}.nu-row.over .nu-kcal span{background:#ea580c}.nu-carbs{background:#d9a441}.nu-fat{background:#5aa9a0}
+.nu-track.nu-protein,.nu-track.nu-carbs,.nu-track.nu-fat{background:var(--panel)}.nu-track.nu-protein span{background:var(--accent)}.nu-track.nu-carbs span{background:#d9a441}.nu-track.nu-fat span{background:#5aa9a0}
+.nu-g{margin-top:14px}.nu-meal,.nu-reg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;font:inherit;color:inherit}
+.nu-meal{cursor:pointer}.nu-meal:hover b{color:var(--accent-d)}.nu-meal b,.nu-reg b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nu-meal small,.nu-reg small{font-size:12px;color:var(--mute)}
+.nu-mk,.nu-pp{font-variant-numeric:tabular-nums;font-weight:700;font-size:14px;text-align:right;white-space:nowrap}.nu-mk i,.nu-pp i{font-style:normal;font-weight:400;font-size:11.5px;color:var(--mute)}
+.nu-reg{grid-template-columns:minmax(0,1fr) auto 64px}.nu-reg:last-of-type{border-bottom:0}.nu-pp{color:var(--accent-d)}
+.nu-seg{margin:-4px 0 10px}.nu-mb button.hit span{background:var(--accent)}.nu-mb button.over span{background:#f0a679}.nu-mb button.sel span{background:var(--accent-d)}.nu-mb{gap:2px}
+.nu-ax{display:flex;justify-content:space-between;margin-top:3px}.nu-ax small{font-size:10.5px;color:var(--mute)}
+.nu-split{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;margin:0 0 6px}.nu-split small{font-size:12px;color:var(--mute)}
+.nu-sb{display:flex;height:20px;border-radius:6px;overflow:hidden;background:var(--panel)}.nu-sb span{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff}
+.pg-key i.nk{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (prefers-color-scheme:dark){.nu-row.hit .nu-rl small{color:#6fd39b}.nu-row.over .nu-rl small{color:#fb923c}}
 .pg-hot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--danger);margin-left:4px;vertical-align:1px}
 .pg-zbar{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
 .z1{background:color-mix(in srgb,var(--accent) 18%,var(--bg))}.z2{background:color-mix(in srgb,var(--accent) 38%,var(--bg))}.z3{background:color-mix(in srgb,var(--accent) 60%,var(--bg))}.z4{background:var(--accent)}.z5{background:color-mix(in srgb,var(--accent-d) 70%,#000)}
@@ -2613,7 +2631,7 @@ async function loadVault() {
   const b = await S.store.readMeta(BIN_INDEX);
   if (b) { try { S.bin = JSON.parse(b.text).filter(x => S.notes.has(x.bin)); } catch { } }
   await loadCalendar();
-  await loadTrData();
+  await loadTrData(); await loadNuData();
   S.lastScan = Date.now(); scheduleStats();
 }
 
@@ -4130,8 +4148,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-progress';
+const APP_VERSION = '2026.12.08-nutrition';
 const CHANGES = [
+  { v: '2026.12.08-nutrition', title: 'Nutrition', items: [
+    'Training has a new Nutrition tab: each day’s meals from Calories Club, with calories, protein, carbs and fat against your targets.',
+    'Day-by-day bars for calories and protein, your averages, how often you hit protein, and where your calories come from.',
+    'Your weight against your goal, with a goal date once you weigh in regularly, and the meals you eat most with their protein per 100 kcal.',
+    'Targets come from Calories Club unless you set your own under Training, Set up. The protein and calorie habits use them too.'
+  ] },
   { v: '2026.12.08-progress', title: 'See your progress', items: [
     'Training has a new Progress tab: weekly distance with your long runs, and your pace at easy heart rate over time.',
     'A marathon estimate from your recent runs against your goal, your personal bests by year, and a training load check that warns when a week jumps too far.',
@@ -4291,7 +4315,7 @@ const FAMILIES = {
   reviews: [['Weekly', { name: 'review' }], ['Monthly', { name: 'month' }]],
   journal: [['Journal', { name: 'list', cat: 'daily' }], ['Events', { name: 'list', cat: 'meetings' }]],
   projects: [['Projects', { name: 'list', cat: 'projects' }], ['Timeline', { name: 'timeline' }]],
-  body: [['Training', { name: 'training' }], ['Progress', { name: 'progress' }], ['Marathon block', { name: 'block' }], ['Work and leave', { name: 'shifts' }]],
+  body: [['Training', { name: 'training' }], ['Progress', { name: 'progress' }], ['Nutrition', { name: 'nutrition' }], ['Marathon block', { name: 'block' }], ['Work and leave', { name: 'shifts' }]],
   find: [['Search', { name: 'search' }], ['Graph', { name: 'graph' }], ['Decisions', { name: 'decisions' }]],
   settings: [['Settings', { name: 'auto' }], ['Bin', { name: 'bin' }]]
 };
@@ -4313,7 +4337,7 @@ function pageTitle(v) {
   if (v.name === 'note') { const n = S.notes.get(v.path); return n ? n.name : APP_NAME; }
   if (v.name === 'list') return v.sub ? v.sub.split('/').pop() : CAT_LABEL[v.cat] || APP_NAME;
   if (v.list && typeof slGet === 'function' && slGet(v.list)) return slGet(v.list).name;
-  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', block: 'Marathon block', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
+  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', nutrition: 'Nutrition', block: 'Marathon block', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
 }
 function renderMobileChrome() {
   const t = $('.mbar .mb-name'); if (t) t.textContent = pageTitle(S.view);
@@ -4343,7 +4367,7 @@ function renderMain() {
   memoClear(); if (S.view && S.view.name === 'plan' && $('.pl-oc-t')) planDraftNow();
   const main = $('#main'); if (!main) return;
   const v = S.view;
-  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'block' ? viewBlock() : v.name === 'progress' ? viewProgress() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
+  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'block' ? viewBlock() : v.name === 'progress' ? viewProgress() : v.name === 'nutrition' ? viewNutrition() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
     : v.name === 'week' ? viewWeek(v.off || 0) : v.name === 'month' ? viewMonth(v.off || 0) : v.name === 'decisions' ? viewDecisions() : v.name === 'bin' ? viewBin()
     : v.name === 'auto' ? viewAuto() : v.name === 'search' ? viewSearch(v.q) : v.name === 'note' ? viewNote() : '');
   const key = JSON.stringify(v), same = key === S.renderedKey, keep = same ? main.scrollTop : 0;
@@ -6439,7 +6463,7 @@ async function finishReview() {
 const TR_ICON = { run: '🏃', gym: '🏋', walk: '🚶', bike: '🚴', swim: '🏊', other: '💪' };
 const TR_TAGS_RE = /(^|\s)#(run|gym|strength|training|workout|walk|bike|swim)(?![\w-])/i;
 const SKIP_RE = /(^|\s)#skipped(?![\w-])/i;
-const trCfg = () => (S.cfg.training && 'words' in S.cfg.training ? S.cfg.training : S.cfg.training = { race: '', raceDate: '', goal: '', planStart: '', planWeeks: '', goalWeight: '', kcal: '', protein: '', easyHr: '', words: 'run, jog, tempo, intervals, threshold, long run, parkrun, gym, lower, upper, strength, legs, core', ...(S.cfg.training || {}) });
+const trCfg = () => (S.cfg.training && 'words' in S.cfg.training ? S.cfg.training : S.cfg.training = { race: '', raceDate: '', goal: '', planStart: '', planWeeks: '', goalWeight: '', kcal: '', protein: '', fat: '', carbs: '', easyHr: '', words: 'run, jog, tempo, intervals, threshold, long run, parkrun, gym, lower, upper, strength, legs, core', ...(S.cfg.training || {}) });
 const isTrainingTask = t => TR_TAGS_RE.test(t.raw || '');
 const trText = t => plainTask(t).replace(/(^|\s)#[\w-]+/g, '$1').replace(/\s{2,}/g, ' ').trim();
 const cap1 = s => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
@@ -6529,7 +6553,8 @@ function raceInfo() {
 }
 function bodySeries() {
   const k = '__body'; if (MEMO.has(k)) return MEMO.get(k);
-  const v = notesIn('daily').filter(n => /^\d{4}-\d\d-\d\d$/.test(n.name)).map(n => ({ date: n.name, weight: parseFloat(n.fm.weight) || 0, kcal: parseFloat(n.fm.kcal) || 0, protein: parseFloat(n.fm.protein) || 0 }))
+  const dates = new Set([...notesIn('daily').map(n => n.name).filter(x => /^\d{4}-\d\d-\d\d$/.test(x)), ...Object.keys((S.nuData && S.nuData.days) || {})]);
+  const v = [...dates].map(date => { const n = dailyMap().get(date), f = nuDay(date); return { date, weight: parseFloat(n && n.fm.weight) || 0, kcal: f.kcal, protein: f.protein }; })
     .filter(x => x.weight || x.kcal || x.protein).sort((a, b) => a.date.localeCompare(b.date));
   MEMO.set(k, v); return v;
 }
@@ -6540,7 +6565,7 @@ function bodyStats() {
   const week = all.filter(x => x.date > wkAgo && x.date <= today), kc = week.filter(x => x.kcal), pr = week.filter(x => x.protein);
   return { last, avg, change: last && before && before !== last ? last.weight - before.weight : null, goal: parseFloat(T.goalWeight) || 0,
     kcalAvg: kc.length ? Math.round(kc.reduce((a, x) => a + x.kcal, 0) / kc.length) : 0, protAvg: pr.length ? Math.round(pr.reduce((a, x) => a + x.protein, 0) / pr.length) : 0,
-    kcalT: parseFloat(T.kcal) || 0, protT: parseFloat(T.protein) || 0, todayRow: all.find(x => x.date === today) || {} };
+    kcalT: nuTargets().kcal, protT: nuTargets().protein, todayRow: all.find(x => x.date === today) || {} };
 }
 function weightChart(goal) {
   const from = ymd(addDays(new Date(), -90)), pts = bodySeries().filter(x => x.weight && x.date >= from);
@@ -6680,6 +6705,130 @@ async function loadTrData() {
   try { const r = await S.store.readMeta(SYS + '/training-data.json'); if (r) S.trData = JSON.parse(r.text); } catch { }
 }
 const TRD = () => S.trData || {};
+
+// ---------- nutrition: meals and macros from _system/nutrition.json (Calories Club, written by tools/notebook_sync.py) ----------
+// Meals logged with + Meal (🍽 lines in a day's Log) show too, and count on days Calories Club has nothing.
+async function loadNuData() {
+  S.nuData = null; S.nuMtime = 0;
+  try { const r = await S.store.readMeta(SYS + '/nutrition.json'); if (r) { S.nuData = JSON.parse(r.text); S.nuMtime = r.mtime || 0; } } catch { }
+}
+const NU_K = ['kcal', 'protein', 'fat', 'carbs'], NU_LBL = { kcal: 'Calories', protein: 'Protein', fat: 'Fat', carbs: 'Carbs' };
+const NU_MEAL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks' };
+const fmtN = v => Math.round(v || 0).toLocaleString('en-GB');
+// your own targets (Training, Set up) win; otherwise Calories Club's
+function nuTargets() {
+  const T = trCfg(), cc = (S.nuData && S.nuData.targets) || {}, o = { own: false, cc: false };
+  for (const k of NU_K) { const own = parseFloat(T[k]); o[k] = own > 0 ? own : +cc[k] || 0; if (own > 0) o.own = true; else if (+cc[k]) o.cc = true; }
+  return o;
+}
+function journalMeals(date) {
+  const n = dailyMap().get(date); if (!n) return [];
+  const out = [];
+  n.text.split('\n').forEach((l, line) => {
+    const m = /^\s*[-*+]\s+(?:(\d{1,2}:\d\d)\s+)?🍽\s*(.+)$/.exec(l); if (!m) return;
+    const t = m[2].trim(), k = /(\d{2,4}(?:[.,]\d+)?)\s*kcal/i.exec(t), p = /(\d{1,3}(?:\.\d)?)\s*g\s*(?:of\s*)?protein|protein\s*(\d{1,3})/i.exec(t);
+    out.push({ src: 'journal', path: n.path, line, time: m[1] || '', title: t.replace(/[,;·-]?\s*\d{2,4}(?:[.,]\d+)?\s*kcal/i, '').replace(/[,;·-]?\s*\d{1,3}(?:\.\d)?\s*g\s*(?:of\s*)?protein/i, '').trim() || t,
+      kcal: k ? parseFloat(k[1].replace(',', '')) : 0, protein: p ? parseFloat(p[1] || p[2]) : 0, fat: 0, carbs: 0, type: '' });
+  });
+  return out;
+}
+function nuDay(date) {
+  const key = '__nu' + date; if (MEMO.has(key)) return MEMO.get(key);
+  const cc = ((S.nuData && S.nuData.days) || {})[date], jm = journalMeals(date), n = dailyMap().get(date), fm = n ? n.fm : {};
+  const meals = [...(cc ? cc.meals.map(m => ({ ...m, src: 'cc' })) : []), ...jm];
+  let t;
+  if (cc) t = { kcal: +cc.kcal || 0, protein: +cc.protein || 0, fat: +cc.fat || 0, carbs: +cc.carbs || 0, macros: true };
+  else { const s = k => jm.reduce((a, m) => a + (m[k] || 0), 0);
+    t = { kcal: parseFloat(fm.kcal) || s('kcal'), protein: parseFloat(fm.protein) || s('protein'), fat: 0, carbs: 0, macros: false }; }
+  const o = { date, meals, ...t, logged: !!(cc || t.kcal || t.protein) };
+  MEMO.set(key, o); return o;
+}
+const nuSeries = (days, end = ymd()) => [...Array(days)].map((_, i) => nuDay(ymd(addDays(fromYmd(end), i - days + 1))));
+function nuStats(rows, tg) {
+  const lg = rows.filter(r => r.logged), mac = lg.filter(r => r.macros), avg = (a, k) => a.length ? a.reduce((t, r) => t + r[k], 0) / a.length : 0;
+  const kc = lg.filter(r => r.kcal), pr = lg.filter(r => r.protein);
+  return { n: lg.length, of: rows.length, kcal: avg(kc, 'kcal'), protein: avg(pr, 'protein'), fat: avg(mac, 'fat'), carbs: avg(mac, 'carbs'), macN: mac.length,
+    protHit: tg.protein ? pr.filter(r => r.protein >= tg.protein).length : 0, protN: pr.length,
+    kcalIn: tg.kcal ? kc.filter(r => r.kcal <= tg.kcal * 1.05).length : 0, kcalN: kc.length };
+}
+function nuBar(k, v, tg, big) {
+  const t = tg[k], pct = t ? Math.min(100, v / t * 100) : 0, over = t && v > t * 1.05, unit = k === 'kcal' ? ' kcal' : ' g';
+  const note = !t ? '' : k === 'protein' ? (v >= t ? 'hit' : `${fmtN(t - v)} g to go`) : over ? `${fmtN(v - t)}${unit} over` : `${fmtN(t - v)}${unit} left`;
+  return `<div class="nu-row${big ? ' big' : ''}${over && k !== 'protein' ? ' over' : ''}${k === 'protein' && t && v >= t ? ' hit' : ''}"><div class="nu-rl"><b>${NU_LBL[k]}</b><span><strong>${fmtN(v)}</strong>${t ? ` / ${fmtN(t)}` : ''}${unit}</span><small>${note}</small></div>
+    <div class="nu-track nu-${k}"><span style="width:${pct.toFixed(1)}%"></span></div></div>`;
+}
+function nuMealRow(m) {
+  const sub = m.src === 'cc' ? [m.time, m.kcal || m.protein ? `P ${fmtN(m.protein)} · F ${fmtN(m.fat)} · C ${fmtN(m.carbs)} g` : ''].filter(Boolean).join(' · ') : [m.time, 'From your journal', m.protein ? `P ${fmtN(m.protein)} g` : ''].filter(Boolean).join(' · ');
+  const attrs = m.src === 'journal' ? `data-act="open-at" data-path="${esc(m.path)}" data-line="${m.line}"` : `data-act="nu-meal" data-id="${esc(m.id)}" data-date="${esc(m.date || '')}"`;
+  return `<button class="nu-meal" ${attrs}><span><b>${esc(m.title)}</b><small>${esc(sub)}</small></span><span class="nu-mk">${m.kcal ? fmtN(m.kcal) : '–'}<i> kcal</i></span></button>`;
+}
+function viewNutrition() {
+  const today = ymd(), day = S.nuDate && S.nuDate <= today ? S.nuDate : today, d = nuDay(day), tg = nuTargets(), range = S.nuRange || 14;
+  const rows = nuSeries(range), st = nuStats(rows, tg), any = !!(S.nuData && Object.keys(S.nuData.days || {}).length) || rows.some(r => r.logged);
+  const dd = fromYmd(day), prev = ymd(addDays(dd, -1)), next = ymd(addDays(dd, 1));
+  const synced = S.nuMtime ? `Calories Club last synced ${esc(lowRel(relDay(ymd(new Date(S.nuMtime)))))} at ${hm(new Date(S.nuMtime))}` : 'Calories Club meals arrive with the evening sync';
+  const tgtNote = tg.own && tg.cc ? 'Targets: yours, the rest from Calories Club' : tg.own ? 'Targets: your own' : tg.cc ? 'Targets from Calories Club' : 'No targets set';
+  const head = `<header class="page-head"><div><h1 class="sans">Nutrition</h1><p class="sub">${synced}. ${tgtNote}.</p></div>
+    <div class="row"><button class="btn primary" data-act="nu-log">${ICON.plus} Meal</button><button class="btn" data-act="tr-setup">Targets</button></div></header>`;
+  // the day
+  const groups = {}; d.meals.forEach(m => { const g = NU_MEAL[m.type] ? m.type : m.src === 'journal' ? 'journal' : 'snack'; (groups[g] = groups[g] || []).push({ ...m, date: day }); });
+  const order = ['breakfast', 'lunch', 'dinner', 'snack', 'journal'].filter(g => groups[g]);
+  const dayCard = `<section class="block"><div class="nu-dh"><button class="btn small ghost" data-act="nu-day" data-v="${prev}" aria-label="Previous day">‹</button>
+      <h2 class="sec" style="margin:0">${day === today ? 'Today' : esc(cap1(lowRel(relDay(day))))}<small>${d.meals.length ? plural(d.meals.length, 'meal') : ''}</small></h2>
+      <button class="btn small ghost" data-act="nu-day" data-v="${next}" aria-label="Next day"${day >= today ? ' disabled' : ''}>›</button></div>
+    ${d.logged ? `${nuBar('kcal', d.kcal, tg, true)}${nuBar('protein', d.protein, tg)}${d.macros ? nuBar('carbs', d.carbs, tg) + nuBar('fat', d.fat, tg) : ''}` : ''}
+    ${order.length ? order.map(g => { const ms = groups[g], k = ms.reduce((a, m) => a + (m.kcal || 0), 0);
+      return `<h3 class="pg-h3 nu-g">${g === 'journal' ? 'Noted in your journal' : NU_MEAL[g]}<small>${k ? `${fmtN(k)} kcal` : ''}</small></h3>${ms.map(nuMealRow).join('')}`; }).join('')
+      : `<div class="empty">${day === today ? 'Nothing logged yet today. Log meals in Calories Club and they arrive with the evening sync, or note one here with + Meal.' : 'Nothing logged this day.'}</div>`}</section>`;
+  // daily bars
+  const bars = (k, unit) => { const t = tg[k], mx = Math.max(1, t * 1.2, ...rows.map(r => r[k]));
+    return `<div class="pg-mini"><h3 class="pg-h3">${NU_LBL[k]} a day<small>${t ? `target ${fmtN(t)}${unit}` : ''}</small></h3><div class="pg-mb nu-mb">${t ? `<span class="pg-tl" style="bottom:${(t / mx * 100).toFixed(1)}%"></span>` : ''}${rows.map(r => {
+      const lbl = `${relDay(r.date)}: ${r.logged ? `${fmtN(r[k])}${unit}` : 'nothing logged'}`;
+      return `<button data-act="nu-day" data-v="${r.date}" class="${r.date === day ? 'sel' : ''}${k === 'protein' && t && r[k] >= t ? ' hit' : ''}${k === 'kcal' && t && r[k] > t * 1.05 ? ' over' : ''}" title="${esc(lbl)}" aria-label="${esc(lbl)}"><span style="height:${(r[k] / mx * 100).toFixed(1)}%"></span></button>`; }).join('')}</div>
+      <div class="nu-ax"><small>${esc(shortDate(fromYmd(rows[0].date)))}</small><small>Today</small></div></div>`; };
+  const seg = `<span class="seg">${[[14, '2 weeks'], [30, '30 days'], [90, '90 days']].map(([v, l]) => `<button data-act="nu-range" data-v="${v}"${range === v ? ' class="on"' : ''}>${l}</button>`).join('')}</span>`;
+  const trendCard = `<section class="block"><h2 class="sec">Day by day<small>Tap a day to see its meals</small></h2><div class="nu-seg">${seg}</div>
+    <div class="pg-minis">${bars('kcal', '')}${bars('protein', ' g')}</div></section>`;
+  // averages and macro split
+  const kE = st.protein * 4 + st.carbs * 4 + st.fat * 9, pct = v => kE ? Math.round(v / kE * 100) : 0;
+  const tE = tg.protein * 4 + tg.carbs * 4 + tg.fat * 9, tpct = v => tE ? Math.round(v / tE * 100) : 0;
+  const split = (lbl, p, c, f) => `<div class="nu-split"><small>${lbl}</small><div class="nu-sb" role="img" aria-label="${esc(`${lbl}: protein ${p}%, carbs ${c}%, fat ${f}%`)}"><span class="nu-protein" style="width:${p}%">${p >= 12 ? `${p}%` : ''}</span><span class="nu-carbs" style="width:${c}%">${c >= 12 ? `${c}%` : ''}</span><span class="nu-fat" style="width:${f}%">${f >= 12 ? `${f}%` : ''}</span></div></div>`;
+  const avgCard = `<section class="block"><h2 class="sec">Averages<small>${st.n ? `${st.n} of ${plural(st.of, 'day')} logged` : `Last ${range} days`}</small></h2>
+    ${st.n ? `<div class="tr-stats pg-four"><div><b>${fmtN(st.kcal)}</b><span>kcal a day${tg.kcal ? ` (target ${fmtN(tg.kcal)})` : ''}</span></div><div><b>${fmtN(st.protein)}<i> g</i></b><span>protein a day${tg.protein ? ` (target ${fmtN(tg.protein)})` : ''}</span></div>
+      <div><b>${tg.protein ? `${st.protHit}<i>/${st.protN}</i>` : '–'}</b><span>days protein hit</span></div><div><b>${tg.kcal ? `${st.kcalIn}<i>/${st.kcalN}</i>` : '–'}</b><span>days within calories</span></div></div>
+      ${st.macN ? `<h3 class="pg-h3">Where your calories come from</h3>${split('You', pct(st.protein * 4), pct(st.carbs * 4), Math.max(0, 100 - pct(st.protein * 4) - pct(st.carbs * 4)))}${tE ? split('Target', tpct(tg.protein * 4), tpct(tg.carbs * 4), Math.max(0, 100 - tpct(tg.protein * 4) - tpct(tg.carbs * 4))) : ''}
+      <div class="pg-key"><span><i class="nk nu-protein"></i>Protein ${fmtN(st.protein)} g</span><span><i class="nk nu-carbs"></i>Carbs ${fmtN(st.carbs)} g</span><span><i class="nk nu-fat"></i>Fat ${fmtN(st.fat)} g</span></div>` : ''}
+      ${st.n < st.of * 0.6 ? `<p class="sub pg-note">Averages only count days you logged. ${plural(st.of - st.n, 'day')} in this range ${st.of - st.n === 1 ? 'has' : 'have'} nothing.</p>` : ''}`
+      : '<div class="empty">Nothing logged in this range.</div>'}</section>`;
+  // weight and the goal
+  const body = bodyStats(), wts = bodySeries().filter(x => x.weight), last = wts[wts.length - 1], fresh = last && last.date >= ymd(addDays(new Date(), -30));
+  const w28 = wts.filter(x => x.date >= ymd(addDays(new Date(), -28)));
+  let rate = null; if (w28.length >= 3) { const a = w28[0], b = w28[w28.length - 1], days = (fromYmd(b.date) - fromYmd(a.date)) / 864e5; if (days >= 10) rate = (b.weight - a.weight) / days * 7; }
+  const eta = rate && rate < -0.05 && body.goal && last && last.weight > body.goal ? addDays(new Date(), Math.round((last.weight - body.goal) / -rate * 7)) : null;
+  const goalCard = `<section class="block"><h2 class="sec">Weight and your goal<small>${body.goal ? `Goal ${fmtKm(body.goal)} kg` : ''}</small></h2>
+    <div class="tr-stats pg-four"><div><b>${last ? fmtKm(last.weight) : '–'}<i> kg</i></b><span>${last ? (fresh ? `Latest, ${esc(lowRel(relDay(last.date)))}` : `Latest (${MONTHS[fromYmd(last.date).getMonth()].slice(0, 3)} ${last.date.slice(0, 4)})`) : 'Weight'}</span></div>
+      <div><b>${body.goal && last ? fmtKm(Math.max(0, last.weight - body.goal)) : '–'}<i> kg</i></b><span>to go</span></div>
+      <div><b>${rate != null ? `${rate > 0 ? '+' : ''}${fmtKm(rate)}` : '–'}<i> kg</i></b><span>a week, last 4 weeks</span></div>
+      <div><b>${eta ? esc(`${MONTHS[eta.getMonth()].slice(0, 3)} ${eta.getFullYear()}`) : '–'}</b><span>${eta ? 'goal at this rate' : 'goal date'}</span></div></div>
+    ${fresh && wts.length >= 2 ? weightChart(body.goal) : `<div class="wu-nudge" style="margin:4px 0 10px"><span>${last ? `<b>Last weigh-in ${esc(lowRel(relDay(last.date)))}.</b> ` : '<b>No weigh-ins yet.</b> '}Food only tells half the story: weigh in two or three mornings a week and this shows your trend and when you’ll reach ${body.goal ? `${fmtKm(body.goal)} kg` : 'your goal'}.</span></div>`}
+    <div class="tr-blog"><span class="lgrp" style="margin:0">Weigh in today</span><input type="number" id="tb-w" step="0.1" min="20" max="300" placeholder="kg" value="${esc(body.todayRow.weight || '')}" aria-label="Weight in kg"><button class="btn small primary" data-act="tr-body-save">Save</button></div></section>`;
+  // the meals you eat most
+  const freq = new Map(); for (const r of nuSeries(90)) for (const m of r.meals) if (m.src === 'cc') { const k = m.title.toLowerCase(), f = freq.get(k) || { title: m.title, n: 0, kcal: 0, protein: 0 }; f.n++; f.kcal += m.kcal || 0; f.protein += m.protein || 0; freq.set(k, f); }
+  const regs = [...freq.values()].filter(f => f.n >= 2).sort((a, b) => b.n - a.n || b.protein - a.protein).slice(0, 8);
+  const regCard = regs.length ? `<section class="block"><h2 class="sec">Your regulars<small>Last 90 days</small></h2>${regs.map(f => `<div class="nu-reg"><span><b>${esc(f.title)}</b><small>${f.n} times · ${fmtN(f.protein / f.n)} g protein</small></span><span class="nu-mk">${fmtN(f.kcal / f.n)}<i> kcal</i></span><span class="nu-pp" title="Grams of protein per 100 kcal">${f.kcal ? fmtKm(f.protein / f.kcal * 100) : '–'}<i> g/100</i></span></div>`).join('')}
+    <p class="sub pg-note">The last column is protein per 100 kcal: the higher it is, the easier your protein target gets.</p></section>` : '';
+  const emptyAll = !any ? `<section class="block"><div class="empty">Meals from Calories Club show here once the evening sync has run. Until then, + Meal notes a meal in today’s journal (add “450 kcal” or “30 g protein” and it counts).</div></section>` : '';
+  return `<div class="page wide">${head}${emptyAll}<div class="tr-grid"><div>${dayCard}${trendCard}</div><div>${avgCard}${goalCard}${regCard}</div></div></div>`;
+}
+function nuMealDialog(id, date) {
+  const m = ((((S.nuData || {}).days || {})[date] || {}).meals || []).find(x => x.id === id); if (!m) return;
+  const tg = nuTargets();
+  modal(`<h2>${esc(m.title)}</h2><p class="sub" style="margin-top:-6px">${esc([NU_MEAL[m.type] ? NU_MEAL[m.type].replace(/s$/, '') : '', longDate(fromYmd(date)), m.time].filter(Boolean).join(' · '))}</p>
+    ${m.food ? `<p>${esc(m.food)}</p>` : ''}${m.portion ? `<p class="sub">Portion: ${esc(m.portion)}</p>` : ''}
+    <div class="tr-stats pg-four"><div><b>${fmtN(m.kcal)}</b><span>kcal${tg.kcal ? `, ${Math.round(m.kcal / tg.kcal * 100)}% of the day` : ''}</span></div><div><b>${fmtN(m.protein)}<i> g</i></b><span>protein</span></div><div><b>${fmtN(m.carbs)}<i> g</i></b><span>carbs</span></div><div><b>${fmtN(m.fat)}<i> g</i></b><span>fat</span></div></div>
+    <p class="sub">Change or delete it in Calories Club. The next evening sync updates it here.</p>
+    <div class="foot"><button class="btn primary" data-act="close-modal">Done</button></div>`, { cls: 'pg-modal' });
+}
 const fmtSecs = s => fmtDur((s || 0) / 60);
 const fmtGap = s => Math.round(s) < 60 ? `${Math.round(s)} sec/km` : `${fmtSecs(s)} /km`;
 const paceOf = (secs, km) => km > 0 && secs > 0 ? secs / km : 0;   // seconds per km
@@ -6932,16 +7081,18 @@ function logSessionDialog({ kind = 'run', date = ymd(), note = '', path = '', li
   $$('input', m).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }));
 }
 function trainingSetupDialog() {
-  const T = trCfg(), f = (id, label, val, attrs = '', small = '') => `<label class="field" style="flex:1"><span>${label}</span><input id="${id}" value="${esc(val || '')}" ${attrs}>${small ? `<small>${small}</small>` : ''}</label>`;
+  const ccT = (S.nuData && S.nuData.targets) || {}, T = trCfg(), f = (id, label, val, attrs = '', small = '') => `<label class="field" style="flex:1"><span>${label}</span><input id="${id}" value="${esc(val || '')}" ${attrs}>${small ? `<small>${small}</small>` : ''}</label>`;
   const m = modal(`<h2>Training set up</h2>
     <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${f('ts-race', 'Race or event', T.race, 'type="text" placeholder="Spring marathon"')}${f('ts-date', 'Date', T.raceDate, 'type="date"')}${f('ts-goal', 'Goal', T.goal, 'type="text" placeholder="Sub 3:30"')}</div>
     <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${f('ts-start', 'Plan started', T.planStart, 'type="date"', 'Shows “plan week 12 of 32”')}${f('ts-weeks', 'Plan length (weeks)', T.planWeeks, 'type="number" min="1" max="80"')}${f('ts-hr', 'Easy HR zone', T.easyHr, 'type="text" placeholder="130-145"', 'Flags easy runs above it')}</div>
-    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${f('ts-wt', 'Goal weight (kg)', T.goalWeight, 'type="number" step="0.1"')}${f('ts-kcal', 'Calories a day', T.kcal, 'type="number" step="10"')}${f('ts-prot', 'Protein a day (g)', T.protein, 'type="number"')}</div>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${f('ts-wt', 'Goal weight (kg)', T.goalWeight, 'type="number" step="0.1"')}${f('ts-kcal', 'Calories a day', T.kcal, 'type="number" step="10"', ccT.kcal ? `Calories Club: ${fmtN(ccT.kcal)}` : '')}${f('ts-prot', 'Protein a day (g)', T.protein, 'type="number"', ccT.protein ? `Calories Club: ${fmtN(ccT.protein)} g` : '')}</div>
+    <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${f('ts-carbs', 'Carbs a day (g)', T.carbs, 'type="number"', ccT.carbs ? `Calories Club: ${fmtN(ccT.carbs)} g` : '')}${f('ts-fat', 'Fat a day (g)', T.fat, 'type="number"', ccT.fat ? `Calories Club: ${fmtN(ccT.fat)} g` : '')}<div style="flex:1"></div></div>
+    <p class="sub" style="margin:-4px 0 12px">Leave a food target empty to use Calories Club’s.</p>
     <label class="field"><span>Calendar events that count as training</span><input id="ts-words" type="text" value="${esc(T.words)}"><small>Events whose title contains any of these show as planned sessions. Separate with commas. Actions tagged <code>#run</code>, <code>#gym</code> or <code>#training</code> always count.</small></label>
     <div class="foot"><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" id="ts-ok">Save</button></div>`, { cls: 'wide' });
   $('#ts-ok', m).onclick = async () => {
     const v = id => $(id, m).value.trim();
-    Object.assign(trCfg(), { race: v('#ts-race'), raceDate: v('#ts-date'), goal: v('#ts-goal'), planStart: v('#ts-start'), planWeeks: v('#ts-weeks'), easyHr: v('#ts-hr'), goalWeight: v('#ts-wt'), kcal: v('#ts-kcal'), protein: v('#ts-prot'), words: v('#ts-words') });
+    Object.assign(trCfg(), { race: v('#ts-race'), raceDate: v('#ts-date'), goal: v('#ts-goal'), planStart: v('#ts-start'), planWeeks: v('#ts-weeks'), easyHr: v('#ts-hr'), goalWeight: v('#ts-wt'), kcal: v('#ts-kcal'), protein: v('#ts-prot'), carbs: v('#ts-carbs'), fat: v('#ts-fat'), words: v('#ts-words') });
     await saveCfg(); closeModal(); toast('Training set up saved'); renderNav(); renderMain();
   };
 }
@@ -6963,8 +7114,8 @@ const hbList = fm => String((fm && fm.habits) || '').split(',').map(x => x.trim(
 function habitDone(h, k) {
   const n = dailyMap().get(k), fm = n ? n.fm : {};
   if (h.auto === 'training') return allSessions().some(s => s.date === k);
-  if (h.auto === 'protein') { const t = parseFloat(trCfg().protein); return t > 0 && parseFloat(fm.protein) >= t; }
-  if (h.auto === 'kcal') { const t = parseFloat(trCfg().kcal), v = parseFloat(fm.kcal); return t > 0 && v > 0 && v <= t; }
+  if (h.auto === 'protein') { const t = nuTargets().protein; return t > 0 && nuDay(k).protein >= t; }
+  if (h.auto === 'kcal') { const t = nuTargets().kcal, v = nuDay(k).kcal; return t > 0 && v > 0 && v <= t; }
   return hbList(fm).includes(h.id);
 }
 const hbOn = (h, d) => !h.days || !h.days.length || h.days.includes(d.getDay());
@@ -7043,7 +7194,7 @@ function habitsDialog() {
     const name = $('#hb-name', m).value.trim(); if (!name) { $('#hb-name', m).focus(); return; }
     if (!days.length) { toast('Pick at least one day'); return; }
     const auto = $('#hb-auto', m).value;
-    if ((auto === 'protein' && !parseFloat(trCfg().protein)) || (auto === 'kcal' && !parseFloat(trCfg().kcal))) toast('Set your daily target under Training, Set up, so this can tick itself');
+    if ((auto === 'protein' && !nuTargets().protein) || (auto === 'kcal' && !nuTargets().kcal)) toast('Set your daily target under Training, Set up, so this can tick itself');
     HB().push({ id: 'h' + Date.now().toString(36), name: name.slice(0, 60), days: days.length === 7 ? null : days.slice().sort(), auto, created: ymd() });
     await saveCfg(); $('#hb-name', m).value = ''; draw(); refreshView(); $('#hb-name', m).focus();
   };
@@ -8786,6 +8937,10 @@ const ACT = {
   'run-detail'(el) { runDetailDialog(el.dataset.id); },
   'pg-open'(el) { closeModal(); ACT['open-at'](el); },
   'tr-body-save'() { saveBodyToday(); },
+  'nu-day'(el) { S.nuDate = el.dataset.v; renderMain(); },
+  'nu-range'(el) { S.nuRange = +el.dataset.v || 14; renderMain(); },
+  'nu-meal'(el) { nuMealDialog(el.dataset.id, el.dataset.date); },
+  'nu-log'() { captureDialog('meal'); },
   'hb-toggle'(el) { toggleHabit(el.dataset.id); },
   'hb-edit'() { habitsDialog(); },
   'fresh-start'() { freshStartDialog(); },
