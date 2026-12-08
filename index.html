@@ -1359,6 +1359,43 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
 .tr-today{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
 .tr-tot{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 4px;font-size:12.5px;color:var(--mute)}
 .tr-tot b{display:block;color:var(--ink);font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bk-stats{margin:0 0 16px}
+.bk-bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:6px}
+.bk-bar{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:3px;min-width:0}
+.bk-col{position:relative;flex:1;width:100%;max-width:30px}
+.bk-p{position:absolute;left:0;right:0;bottom:0;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:4px 4px 2px 2px;box-sizing:border-box}
+.bk-a{position:absolute;left:3px;right:3px;bottom:0;background:color-mix(in srgb,var(--accent) 45%,transparent);border-radius:4px 4px 1px 1px;min-height:2px}
+.bk-bar.on .bk-a{background:var(--accent)}
+.bk-bar small{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bk-bar.on small{color:var(--accent-d);font-weight:700}
+.bk-key{display:inline-flex;align-items:center;gap:5px;margin-left:12px}
+.bk-ka,.bk-kp{display:inline-block;width:12px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.bk-kp{background:none;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.bk-list{display:flex;flex-direction:column}
+.bk-row{display:grid;grid-template-columns:minmax(130px,1.2fr) repeat(4,minmax(0,1fr));gap:12px;align-items:center;padding:10px 8px;border-top:1px solid var(--line);font-size:13px}
+.bk-row.bk-hd{font-size:11.5px;color:var(--mute);padding-top:0;padding-bottom:6px;border-top:0}
+.bk-row.bk-hd+.bk-row{border-top:0}
+.bk-row.flash{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.bk-bar{cursor:pointer}
+.bk-row.on{background:var(--hl);border-radius:10px;border-top-color:transparent}
+.bk-row.on+.bk-row{border-top-color:transparent}
+.bk-row.fut{color:var(--mute)}
+.bk-w{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.bk-w span{color:var(--mute);font-size:12px}
+.bk-ph{font-size:11px}.bk-ph.taper,.bk-ph.race-week{background:var(--hl);color:var(--accent-d)}.bk-ph.cutback{opacity:.8}
+.bk-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bk-c b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}.bk-row.fut .bk-c b{color:var(--mute);font-weight:500}
+.bk-c b i{font-style:normal;color:var(--mute);font-weight:500;font-size:12px}
+.bk-l{display:none;font-size:11px;color:var(--mute)}
+.bk-c .bar{height:4px;margin:0}
+.bk-clash{align-self:flex-start;font-size:11px;cursor:pointer}
+@media (max-width:760px){
+  .bk-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;padding:10px 8px}
+  .bk-row.bk-hd{display:none}
+  .bk-w{grid-column:1/-1}
+  .bk-l{display:block;font-size:10.5px}
+  .bk-c b{font-size:12.5px}.bk-c b i{display:block;font-size:11px}
+  .bk-bars{gap:2px;height:130px}
+}
 .tr-bars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:6px}
 .tr-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;min-width:0}
 .tr-bf{display:block;width:100%;max-width:36px;background:color-mix(in srgb,var(--accent) 40%,transparent);border-radius:5px 5px 2px 2px;min-height:2px}
@@ -3988,8 +4025,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-today';
+const APP_VERSION = '2026.12.08-block';
 const CHANGES = [
+  { v: '2026.12.08-block', title: 'Your marathon block', items: [
+    'Training has a new Marathon block tab: every week from the start of your plan to race day, with planned against actual distance, your long run, time at easy heart rate and your shifts.',
+    'Weeks are marked base, build, cutback, peak, taper and race week, and the current week is highlighted.',
+    'Sessions that clash with your shifts are flagged on their week, with the same “move it” suggestions as Training.',
+    'The block starts on “Plan started” in Training set up, or counts back “Plan length” weeks from race week.'
+  ] },
   { v: '2026.12.08-today', title: 'A shorter Today', items: [
     'Today opens with what matters for today: your focus, the schedule with your shift and when to leave, training, habits and actions.',
     'Countdowns, goals, birthdays, keep in touch and links fold away under More on Today at the bottom. A countdown comes back up when it’s two weeks away.',
@@ -4122,7 +4165,7 @@ const FAMILIES = {
   reviews: [['Weekly', { name: 'review' }], ['Monthly', { name: 'month' }]],
   journal: [['Journal', { name: 'list', cat: 'daily' }], ['Events', { name: 'list', cat: 'meetings' }]],
   projects: [['Projects', { name: 'list', cat: 'projects' }], ['Timeline', { name: 'timeline' }]],
-  body: [['Training', { name: 'training' }], ['Work and leave', { name: 'shifts' }]],
+  body: [['Training', { name: 'training' }], ['Marathon block', { name: 'block' }], ['Work and leave', { name: 'shifts' }]],
   find: [['Search', { name: 'search' }], ['Graph', { name: 'graph' }], ['Decisions', { name: 'decisions' }]],
   settings: [['Settings', { name: 'auto' }], ['Bin', { name: 'bin' }]]
 };
@@ -4144,7 +4187,7 @@ function pageTitle(v) {
   if (v.name === 'note') { const n = S.notes.get(v.path); return n ? n.name : APP_NAME; }
   if (v.name === 'list') return v.sub ? v.sub.split('/').pop() : CAT_LABEL[v.cat] || APP_NAME;
   if (v.list && typeof slGet === 'function' && slGet(v.list)) return slGet(v.list).name;
-  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
+  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', block: 'Marathon block', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
 }
 function renderMobileChrome() {
   const t = $('.mbar .mb-name'); if (t) t.textContent = pageTitle(S.view);
@@ -4174,7 +4217,7 @@ function renderMain() {
   memoClear(); if (S.view && S.view.name === 'plan' && $('.pl-oc-t')) planDraftNow();
   const main = $('#main'); if (!main) return;
   const v = S.view;
-  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
+  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'block' ? viewBlock() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
     : v.name === 'week' ? viewWeek(v.off || 0) : v.name === 'month' ? viewMonth(v.off || 0) : v.name === 'decisions' ? viewDecisions() : v.name === 'bin' ? viewBin()
     : v.name === 'auto' ? viewAuto() : v.name === 'search' ? viewSearch(v.q) : v.name === 'note' ? viewNote() : '');
   const key = JSON.stringify(v), same = key === S.renderedKey, keep = same ? main.scrollTop : 0;
@@ -6429,6 +6472,69 @@ function viewTraining() {
       <section class="block"><h2 class="sec">Recent sessions<small>${allSessions().length ? plural(allSessions().length, 'session') + ' logged' : ''}</small></h2>${recent.length ? recent.map(sessionRow).join('') : '<div class="empty">Nothing logged yet. Tick off a training action, click a planned session above, or use Log a session.</div>'}</section>
     </div><div>${raceCard}${consCard}${bodyCard}</div></div></div>`;
 }
+// ---------- the marathon block: week by week to race day, planned against done ----------
+// Weeks run Monday to Sunday from "Plan started" (or Plan length weeks before race week) to race week.
+const easyZone = () => { const z = /^(\d{2,3})\s*[-–]\s*(\d{2,3})$/.exec(trCfg().easyHr || ''); return z ? [+z[1], +z[2]] : null; };
+function blockWeeks() {
+  const r = raceInfo(); if (!r) return null;
+  const T = trCfg(), raceWk = mondayOf(fromYmd(r.date));
+  let start = /^\d{4}-\d\d-\d\d$/.test(T.planStart || '') ? mondayOf(fromYmd(T.planStart)) : addDays(raceWk, -7 * ((+T.planWeeks || 18) - 1));
+  if (start > raceWk) start = raceWk;
+  const n = Math.min(60, Math.round((raceWk - start) / 6048e5) + 1), zone = easyZone(), today = ymd(), keep = new Set(S.cfg.trKeep || []);
+  const weeks = [];
+  for (let i = 0; i < n; i++) {
+    const ws = addDays(start, 7 * i), days = [...Array(7)].map((_, j) => ymd(addDays(ws, j))), a = days[0], b = ymd(addDays(ws, 7));
+    const ss = allSessions().filter(s => s.date >= a && s.date < b), runs = ss.filter(s => s.kind === 'run');
+    const plan = days.flatMap(k => dayPlan(k).plan.map(p => ({ ...p, k }))).filter(p => p.st !== 'skip'), pr = plan.filter(p => p.kind === 'run');
+    const easy = zone ? runs.filter(s => s.hr >= zone[0] && s.hr <= zone[1]) : [];
+    const shifts = days.map(dayWork).filter(w => w && w.kind === 'shift');
+    const clash = plan.filter(p => p.t && p.k >= today && p.st !== 'done' && !keep.has(`${p.text}|${p.k}`) && tightFor(p.k, p));
+    weeks.push({ i, ws, a, cur: today >= a && today < b, past: b <= today, race: i === n - 1,
+      km: runs.reduce((t, s) => t + s.km, 0), long: Math.max(0, ...runs.map(s => s.km)), runMins: runs.reduce((t, s) => t + (s.mins || 0), 0), easyMins: easy.reduce((t, s) => t + (s.mins || 0), 0), hrRuns: runs.filter(s => s.hr).length,
+      pkm: pr.reduce((t, p) => t + planKm(p.text), 0), plong: Math.max(0, ...pr.map(p => planKm(p.text))), sessions: ss.length, planned: plan.length, missed: plan.filter(p => p.st === 'miss').length,
+      shifts: shifts.length, nights: shifts.filter(w => w.night).length, clash });
+  }
+  // phases by position: taper is the last three weeks, peak the three before it, base the first third of the rest
+  const build = Math.max(0, n - 6);
+  for (const w of weeks) w.phase = w.race ? 'Race week' : w.i >= n - 3 ? 'Taper' : w.i >= n - 6 ? 'Peak' : w.i < Math.ceil(build / 3) ? 'Base' : 'Build';
+  for (const w of weeks) { const p = weeks[w.i - 1]; if (p && (w.phase === 'Base' || w.phase === 'Build') && w.pkm && p.pkm && w.pkm < p.pkm * 0.85) w.phase = 'Cutback'; }
+  return { r, weeks, start, zone, n };
+}
+function viewBlock() {
+  const B = blockWeeks();
+  const head = sub => `<header class="page-head"><div><h1 class="sans">Marathon block</h1><p class="sub">${sub}</p></div><div class="row"><button class="btn" data-act="tr-setup">Set up</button><button class="btn primary" data-act="tr-log">Log a session</button></div></header>`;
+  if (!B) return `<div class="page wide">${head('Your build to race day, week by week.')}<section class="block"><div class="empty">Add your race and its date in Training set up, and when your plan started. Each week of the block then shows planned against actual distance, your long run, time at easy heart rate and your shifts. <button class="btn small primary" data-act="tr-setup">Set up</button></div></section></div>`;
+  const { r, weeks, zone } = B, cur = weeks.find(w => w.cur), done = weeks.filter(w => w.past || w.cur);
+  const tot = done.reduce((t, w) => t + w.km, 0), ptot = done.reduce((t, w) => t + w.pkm, 0), longest = Math.max(0, ...done.map(w => w.long));
+  const last4 = weeks.filter(w => w.past).slice(-4), runM = last4.reduce((t, w) => t + w.runMins, 0), easyM = last4.reduce((t, w) => t + w.easyMins, 0);
+  const wkLbl = w => `${w.ws.getDate()} ${MONTHS[w.ws.getMonth()].slice(0, 3)}`;
+  const km = v => v ? fmtKm(v) : '–';
+  const mx = Math.max(1, ...weeks.map(w => Math.max(w.km, w.pkm)));
+  const bars = weeks.map(w => `<div data-act="bk-week" data-i="${w.i}" class="bk-bar${w.cur ? ' on' : ''}${w.past ? ' past' : ''}" title="${esc(`Week ${w.i + 1}, ${wkLbl(w)} (${w.phase}): ${fmtKm(w.km)} km done${w.pkm ? ` of ${fmtKm(w.pkm)} km planned` : ''}${w.long ? `, long run ${fmtKm(w.long)} km` : ''}`)}">
+      <span class="bk-col">${w.pkm ? `<span class="bk-p" style="height:${(w.pkm / mx * 100).toFixed(1)}%"></span>` : ''}${w.km ? `<span class="bk-a" style="height:${(w.km / mx * 100).toFixed(1)}%"></span>` : ''}</span><small>${w.i + 1}</small></div>`).join('');
+  const row = w => {
+    const pct = w.pkm ? Math.min(100, Math.round(w.km / w.pkm * 100)) : 0, future = !w.past && !w.cur;
+    return `<div class="bk-row${w.cur ? ' on' : ''}${future ? ' fut' : ''}" id="bk-w${w.i}">
+      <div class="bk-w"><b>Week ${w.i + 1}</b><span>${esc(wkLbl(w))}</span><span class="tag bk-ph ${w.phase.toLowerCase().replace(/\s+/g, '-')}">${esc(w.phase)}</span></div>
+      <div class="bk-c"><span class="bk-l">Distance</span><b>${future ? '' : `${km(w.km)}`}${w.pkm ? `${future ? '' : ' / '}${fmtKm(w.pkm)}` : ''}${w.km || w.pkm ? ' km' : '–'}</b>${w.pkm && !future ? `<span class="bar"><span style="width:${pct}%"></span></span>` : ''}</div>
+      <div class="bk-c"><span class="bk-l">Long run</span><b>${future ? (w.plong ? `${fmtKm(w.plong)} km` : '–') : `${km(w.long)}${w.plong ? ` / ${fmtKm(w.plong)}` : ''}${w.long || w.plong ? ' km' : ''}`}</b></div>
+      <div class="bk-c"><span class="bk-l">Easy HR</span><b>${future || !zone ? '–' : w.easyMins ? `${fmtDur(w.easyMins, false)}${w.runMins ? ` <i>${Math.round(w.easyMins / w.runMins * 100)}%</i>` : ''}` : w.hrRuns ? '0 min' : '–'}</b></div>
+      <div class="bk-c"><span class="bk-l">Work</span><b>${w.shifts ? plural(w.shifts, 'shift') : 'No shifts'}${w.nights ? ` <i>${w.nights} night${w.nights === 1 ? '' : 's'}</i>` : ''}</b>${w.clash.length ? `<button class="chip over bk-clash" data-act="nav" data-view="training" title="${esc(w.clash.map(p => `${p.text}, ${relDay(p.k)}`).join('; '))}">${plural(w.clash.length, 'session')} to move</button>` : w.past && w.missed ? `<span class="sub" style="margin:0">${w.missed} missed</span>` : ''}</div></div>`;
+  };
+  return `<div class="page wide">${head(`${esc(r.name)}, ${esc(longDate(fromYmd(r.date)))}${r.goal ? ` · goal ${esc(r.goal)}` : ''}. ${r.days >= 0 ? `${plural(r.days, 'day')} to go.` : 'Race day has passed.'}`)}
+    <div class="tr-stats bk-stats">
+      <div><b>${cur ? `${cur.i + 1}<i> of ${weeks.length}</i>` : '–'}</b><span>${cur ? `Block week · ${esc(cur.phase.toLowerCase())}` : 'Block week'}</span></div>
+      <div><b>${cur ? km(cur.km) : '–'}<i>${cur && cur.pkm ? ` / ${fmtKm(cur.pkm)}` : ''} km</i></b><span>This week</span></div>
+      <div><b>${fmtKm(tot)}<i> km</i></b><span>Block so far${ptot ? ` (${fmtKm(ptot)} km planned)` : ''}</span></div>
+      <div><b>${longest ? fmtKm(longest) : '–'}<i> km</i></b><span>Longest run</span></div>
+      <div><b>${zone && runM ? `${Math.round(easyM / runM * 100)}<i>%</i>` : '–'}</b><span>${zone ? `Run time at easy HR (${zone[0]}–${zone[1]}), 4 wks` : 'Set an easy HR zone'}</span></div>
+    </div>
+    ${shiftFitBlock()}
+    <section class="block"><h2 class="sec">Week by week<small><span class="bk-key"><span class="bk-ka"></span>Done</span><span class="bk-key"><span class="bk-kp"></span>Planned</span></small></h2>
+      <div class="bk-bars" role="img" aria-label="Running distance per week of the block, done against planned">${bars}</div>
+      <p class="sub" style="margin:6px 0 0;font-size:12px">Block weeks 1 to ${weeks.length}. Planned distance adds up the km in your #run actions. Tap a bar to jump to that week.</p></section>
+    <section class="block"><h2 class="sec">Weeks<small>Planned from your #run actions${zone ? '. Easy HR counts runs whose average heart rate is in your easy zone' : ''}</small></h2><div class="bk-list"><div class="bk-row bk-hd"><span></span><span>Distance</span><span>Long run</span><span>Easy HR</span><span>Work</span></div>${weeks.map(row).join('')}</div></section></div>`;
+}
 // the Today card: what's on today, the week so far and the countdown
 function trainingCard() {
   const r = raceInfo(), today = ymd(), wk = weekTraining(0), prev = weekTraining(-1), { plan, logged } = dayPlan(today), cons = trConsistency(28);
@@ -8184,6 +8290,7 @@ const ACT = {
   'tidy-stale'() { S.tf = { ...TF_BLANK(), due: 'none', owed: 'mine', group: 'project' }; go({ name: 'tasks' }); toast('Actions with no date. Give them a date, park them as someday or delete them.'); },
   't-tab'(el) { UI['tab_' + el.dataset.card] = el.dataset.t; saveUI(); renderMain(); },
   'today-edit'() { S.todayEdit = !S.todayEdit; if (!S.todayEdit) { UI.cardsSeen = [...new Set([...(UI.cardsSeen || []), ...TODAY2_NEW])]; saveUI(); } renderMain(); },
+  'bk-week'(el) { const r = $(`#bk-w${el.dataset.i}`); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1200); } },
   'today-fold'(el) { const L = todayLayout(), k = el.dataset.sec; L.fold = L.fold.includes(k) ? L.fold.filter(x => x !== k) : [...L.fold, k]; saveTodayLayout(L); renderMain(); },
   'today-more'(el, e) { if (e) e.preventDefault(); const d = el.closest('details'); if (!d) return; d.open = !d.open; UI.todayMoreOpen = d.open ? 1 : 0; saveUI(); },
   'today-hide'(el) { const L = todayLayout(), k = el.dataset.sec; L.left = L.left.filter(x => x !== k); L.right = L.right.filter(x => x !== k); if (!L.hidden.includes(k)) L.hidden.push(k); saveTodayLayout(L); renderMain(); },
