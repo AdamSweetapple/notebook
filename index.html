@@ -6570,7 +6570,10 @@ function todayStats() {
   const journal = d ? sectionLines(d.text, 'Journal').join(' ').replace(/[#*_>\[\]()`~|-]/g, ' ').split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).length : 0;
   const ss = allSessions().filter(s => s.date === k), runs = ss.filter(s => s.kind === 'run');
   const hb = HB().filter(h => hbOn(h, new Date()) && (!h.created || k >= h.created));
-  return { date: k, actions_done: done.length, hard_thing: done.some(t => FROG_RE.test(t.raw)) ? 1 : 0,
+  // the training plan for the next week, so n8n knows what's due even when Notebook isn't open
+  const planned = day => dayPlan(day).plan.filter(p => p.st !== 'skip'), todays = planned(k);
+  const plan = {}; for (let i = 0; i < 8; i++) { const day = ymd(addDays(new Date(), i)); plan[day] = [...new Set(planned(day).map(p => p.kind))]; }
+  return { date: k, plan_done: todays.every(p => p.st === 'done') ? 1 : 0, planned_today: todays.map(p => p.text), plan, actions_done: done.length, hard_thing: done.some(t => FROG_RE.test(t.raw)) ? 1 : 0,
     focus_done: focus.filter(t => t.done).length, focus_total: focus.length, journal_words: journal,
     training_sessions: ss.length, training_minutes: Math.round(ss.reduce((a, s) => a + (s.mins || 0), 0)), run_km: Math.round(runs.reduce((a, s) => a + (s.km || 0), 0) * 10) / 10,
     habits_done: hb.filter(h => habitDone(h, k)).length, habits_total: hb.length,
