@@ -1423,6 +1423,87 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
 .tr-chart{position:relative;padding-left:44px}
 .tr-line{width:100%;height:160px;display:block;border-bottom:1px solid var(--line)}
 .tr-ax{position:absolute;left:0;font-size:11px;color:var(--mute)}.tr-ax.top{top:0}.tr-ax.bot{bottom:0}
+/* Training > Progress */
+.pg-bars{display:flex;align-items:stretch;gap:2px;height:150px;padding-top:4px}
+.pg-b{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.pg-bc{flex:1;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.pg-bf{display:flex;align-items:flex-end;width:100%;max-width:22px;margin:0 auto;background:color-mix(in srgb,var(--accent) 38%,var(--bg));border-radius:3px 3px 0 0;overflow:hidden}
+.pg-bl{display:block;width:100%;background:color-mix(in srgb,var(--accent) 75%,var(--bg))}
+.pg-b.on .pg-bf,.pg-b.sel .pg-bf{outline:2px solid var(--accent-d);outline-offset:1px}
+.pg-b small{font-size:10px;color:var(--mute);white-space:nowrap;height:13px;overflow:visible;text-align:left}
+.pg-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:12px;color:var(--mute)}
+.pg-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.pg-key .k1{background:color-mix(in srgb,var(--accent) 38%,var(--bg))}.pg-key .k2{background:color-mix(in srgb,var(--accent) 75%,var(--bg))}
+.pg-key .k3{height:0;border-top:2px dashed var(--ink);border-radius:0;vertical-align:3px}
+.pg-key .kr{border-radius:50%;background:var(--accent);width:8px;height:8px}.pg-key .kr.long{width:12px;height:12px}
+.pg-key .kg{background:none;border:2px solid var(--mute)}.pg-key .kg.low{background:var(--ink);border-color:var(--ink)}
+.pg-tip{font-size:12.5px;color:var(--text);min-height:18px;margin:6px 0 2px}
+.pg-h3{font-size:13px;font-weight:600;color:var(--ink);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pg-h3 small{font-weight:400;color:var(--mute);font-size:11.5px}
+.pg-note{font-size:12px!important;margin:8px 0 0!important}
+.pg-plot{position:relative;padding-left:40px}
+.pg-area{position:relative;height:150px;border-bottom:1px solid var(--line)}
+.pg-area svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pg-lp{padding-left:0}.pg-lp .pg-area{height:120px}
+.pg-dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:none;border:0;padding:0;cursor:pointer}
+.pg-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:color-mix(in srgb,var(--accent) 45%,var(--bg));box-shadow:0 0 0 2px var(--bg)}
+.pg-dot:hover::after,.pg-dot:focus-visible::after{background:var(--accent-d)}
+.pg-hit{position:absolute;top:0;bottom:0;background:none;border:0;padding:0;cursor:pointer}
+.pg-hit.sel{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pg-load{margin:0 0 10px!important;padding:8px 10px;border-radius:8px;background:var(--panel)}
+.pg-load.over{background:var(--danger-bg);color:var(--danger)}.pg-load.warn{background:#fff4d6;color:#7a5200}
+@media (prefers-color-scheme:dark){.pg-load.warn{background:#3d3214;color:#f3d27a}}
+.pg-big b{display:block;font-size:34px;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.pg-big span{font-size:12.5px;color:var(--mute)}
+.pg-goalbar{margin-top:10px}
+.pg-prs{display:grid;gap:2px}
+.pg-pr{display:grid;grid-template-columns:110px auto minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pg-pr:last-child{border-bottom:0}.pg-pr span{color:var(--mute)}.pg-pr b{font-variant-numeric:tabular-nums}.pg-pr small{color:var(--mute);font-size:11.5px}
+@media (max-width:520px){.pg-pr{grid-template-columns:auto 1fr}.pg-pr small{grid-column:1/-1}}
+.pg-pbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pg-pb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--panel);border:0;border-radius:8px;padding:9px 11px;font:inherit;color:inherit;cursor:pointer}
+.pg-pb:disabled{cursor:default}.pg-pb:not(:disabled):hover{background:var(--hl)}
+.pg-pb span{font-size:11.5px;color:var(--mute)}.pg-pb b{font-size:19px;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pg-pb small{font-size:11px;color:var(--mute)}
+.pg-yt{font-size:12.5px;font-variant-numeric:tabular-nums}
+.pg-yr{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:4px;padding:5px 0;border-bottom:1px solid var(--line)}
+.pg-yr.hd{color:var(--mute);font-size:11px}.pg-yr:last-child{border-bottom:0}
+.pg-lifts{display:grid;gap:0}
+.pg-lift{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pg-lift b{display:block;font-size:13.5px}.pg-lift .sub{font-size:12px}
+.pg-spark{width:110px;height:30px;display:block}
+.pg-up{color:#1d7a46;font-weight:600}.pg-dn{color:var(--danger);font-weight:600}
+@media (prefers-color-scheme:dark){.pg-up{color:#6fd39b}}
+.pg-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:360px}
+.pg-strip small{font-size:10px;color:var(--mute);text-align:center}
+.pg-strip span{height:26px;border-radius:5px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:3px}
+.pg-strip span.fut{background:none;border:1px dashed var(--line)}.pg-strip span.now{box-shadow:inset 0 0 0 2px var(--accent-d)}
+.pg-four{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:520px){.pg-four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg-strip i.r{width:8px;height:8px;border-radius:50%;background:var(--accent)}.pg-strip i.r.long{width:13px;height:13px}
+.pg-strip i.g{width:9px;height:9px;border-radius:2px;border:2px solid var(--mute)}.pg-strip i.g.low{background:var(--ink);border-color:var(--ink)}
+.pg-minis{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:420px){.pg-minis{grid-template-columns:1fr}}
+.pg-mb{position:relative;display:flex;align-items:flex-end;gap:3px;height:70px;border-bottom:1px solid var(--line)}
+.pg-mb button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0;cursor:pointer}
+.pg-mb button span{display:block;width:100%;background:color-mix(in srgb,var(--accent) 45%,var(--bg));border-radius:3px 3px 0 0}
+.pg-mb button.sel span{background:var(--accent-d)}
+.pg-tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;pointer-events:none}
+.pg-run{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;font:inherit;color:inherit;cursor:pointer}
+.pg-run:last-child{border-bottom:0}.pg-run b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-run small{font-size:12px;color:var(--mute)}
+.pg-run:hover b{color:var(--accent-d)}.pg-chev{color:var(--mute);font-size:18px}
+.tr-det{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.tr-det:hover{color:var(--accent-d);text-decoration:underline}
+.pg-modal{max-width:560px}
+.pg-splits{display:grid;gap:2px;font-variant-numeric:tabular-nums;font-size:13px}
+.pg-split{display:grid;grid-template-columns:34px minmax(0,1fr) 52px 40px;gap:8px;align-items:center;padding:2px 0}
+.pg-split>span:first-child{color:var(--mute)}.pg-split>span:last-child{color:var(--mute);text-align:right}
+.pg-sb{height:12px;background:var(--panel);border-radius:3px;overflow:hidden}.pg-sb span{display:block;height:100%;background:color-mix(in srgb,var(--accent) 50%,var(--bg));border-radius:3px}
+.pg-split.best .pg-sb span{background:var(--accent)}
+.pg-hot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--danger);margin-left:4px;vertical-align:1px}
+.pg-zbar{display:flex;height:16px;border-radius:4px;overflow:hidden;gap:2px}
+.z1{background:color-mix(in srgb,var(--accent) 18%,var(--bg))}.z2{background:color-mix(in srgb,var(--accent) 38%,var(--bg))}.z3{background:color-mix(in srgb,var(--accent) 60%,var(--bg))}.z4{background:var(--accent)}.z5{background:color-mix(in srgb,var(--accent-d) 70%,#000)}
+.pg-zl{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 10px;margin-top:8px;font-size:12px}
+.pg-zl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.pg-zl small{color:var(--mute)}.pg-zl span{display:block;color:var(--mute)}
+.pg-be{display:flex;flex-wrap:wrap;gap:6px}.pg-be span{background:var(--panel);border-radius:6px;padding:4px 8px;font-size:12.5px}.pg-be span.pr{background:var(--hl)}
 .tr-blog{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .tr-blog input{width:96px!important;flex:1 1 90px}
 .hb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -2532,6 +2613,7 @@ async function loadVault() {
   const b = await S.store.readMeta(BIN_INDEX);
   if (b) { try { S.bin = JSON.parse(b.text).filter(x => S.notes.has(x.bin)); } catch { } }
   await loadCalendar();
+  await loadTrData();
   S.lastScan = Date.now(); scheduleStats();
 }
 
@@ -4048,8 +4130,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-feed';
+const APP_VERSION = '2026.12.08-progress';
 const CHANGES = [
+  { v: '2026.12.08-progress', title: 'See your progress', items: [
+    'Training has a new Progress tab: weekly distance with your long runs, and your pace at easy heart rate over time.',
+    'A marathon estimate from your recent runs against your goal, your personal bests by year, and a training load check that warns when a week jumps too far.',
+    'Gym progress for each lift, how your leg days sit around long runs, and your weight, calories and protein by week.',
+    'Tap any run for its splits, heart rate zones and best efforts without opening Strava.'
+  ] },
   { v: '2026.12.08-feed', title: 'Your shifts and training in Proton', items: [
     'With your notes on GitHub, Notebook keeps a calendar file of your shifts, leave, planned training sessions and race day, from two weeks back to three months ahead.',
     'Proton Calendar can subscribe to it through your n8n, so your shifts and sessions sit next to everything else. It’s view-only there: change them in Notebook.',
@@ -4203,7 +4291,7 @@ const FAMILIES = {
   reviews: [['Weekly', { name: 'review' }], ['Monthly', { name: 'month' }]],
   journal: [['Journal', { name: 'list', cat: 'daily' }], ['Events', { name: 'list', cat: 'meetings' }]],
   projects: [['Projects', { name: 'list', cat: 'projects' }], ['Timeline', { name: 'timeline' }]],
-  body: [['Training', { name: 'training' }], ['Marathon block', { name: 'block' }], ['Work and leave', { name: 'shifts' }]],
+  body: [['Training', { name: 'training' }], ['Progress', { name: 'progress' }], ['Marathon block', { name: 'block' }], ['Work and leave', { name: 'shifts' }]],
   find: [['Search', { name: 'search' }], ['Graph', { name: 'graph' }], ['Decisions', { name: 'decisions' }]],
   settings: [['Settings', { name: 'auto' }], ['Bin', { name: 'bin' }]]
 };
@@ -4255,7 +4343,7 @@ function renderMain() {
   memoClear(); if (S.view && S.view.name === 'plan' && $('.pl-oc-t')) planDraftNow();
   const main = $('#main'); if (!main) return;
   const v = S.view;
-  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'block' ? viewBlock() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
+  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'block' ? viewBlock() : v.name === 'progress' ? viewProgress() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
     : v.name === 'week' ? viewWeek(v.off || 0) : v.name === 'month' ? viewMonth(v.off || 0) : v.name === 'decisions' ? viewDecisions() : v.name === 'bin' ? viewBin()
     : v.name === 'auto' ? viewAuto() : v.name === 'search' ? viewSearch(v.q) : v.name === 'note' ? viewNote() : '');
   const key = JSON.stringify(v), same = key === S.renderedKey, keep = same ? main.scrollTop : 0;
@@ -6470,7 +6558,8 @@ function weightChart(goal) {
 function sessionSummary(s) { return [s.km ? `${fmtKm(s.km)} km` : '', s.mins ? (s.km ? fmtDur(s.mins) : fmtDur(s.mins, false)) : ''].filter(Boolean).join(' · ') || cap1(s.kind); }
 function sessionRow(s) {
   const zone = /^(\d{2,3})\s*[-–]\s*(\d{2,3})$/.exec(trCfg().easyHr || ''), high = zone && s.kind === 'run' && s.hr > +zone[2] && /easy|recovery/i.test(s.note);
-  return `<div class="tr-sess"><span class="tr-ic" aria-hidden="true">${TR_ICON[s.kind] || TR_ICON.other}</span><div class="tr-sb"><b>${esc(sessionSummary(s))}</b>
+  const det = s.kind === 'run' && S.trData ? runFor(s) : null;
+  return `<div class="tr-sess"><span class="tr-ic" aria-hidden="true">${TR_ICON[s.kind] || TR_ICON.other}</span><div class="tr-sb">${det && det.d ? `<button class="tr-det" data-act="run-detail" data-id="${esc(det.d.id)}" title="Splits and heart rate">${esc(sessionSummary(s))} <span aria-hidden="true">›</span></button>` : `<b>${esc(sessionSummary(s))}</b>`}
     <span class="sub" style="margin:0">${[fmtPace(s.mins, s.km), s.hr ? `HR ${s.hr}` : '', s.rpe ? `RPE ${s.rpe}` : ''].filter(Boolean).map(esc).join(' · ')}${high ? ' <span class="chip over" title="Above your easy heart rate zone">above easy zone</span>' : ''}</span>${s.note ? `<div class="tr-note">${esc(s.note)}</div>` : ''}</div>
     <button class="src" data-act="open-at" data-path="${esc(s.path)}" data-line="${s.line}">${esc(relDay(s.date))}</button></div>`;
 }
@@ -6582,6 +6671,220 @@ function viewBlock() {
       <div class="bk-bars" role="img" aria-label="Running distance per week of the block, done against planned">${bars}</div>
       <p class="sub" style="margin:6px 0 0;font-size:12px">Block weeks 1 to ${weeks.length}. Planned distance adds up the km in your #run actions. Tap a bar to jump to that week.</p></section>
     <section class="block"><h2 class="sec">Weeks<small>Planned from your #run actions${zone ? '. Easy HR counts runs whose average heart rate is in your easy zone' : ''}</small></h2><div class="bk-list"><div class="bk-row bk-hd"><span></span><span>Distance</span><span>Long run</span><span>Easy HR</span><span>Work</span></div>${weeks.map(row).join('')}</div></section></div>`;
+}
+// ---------- Training > Progress: trends, race predictor, bests, load, gym, body and run detail ----------
+// Detail the journal lines have no room for comes from _system/training-data.json, written by tools/notebook_sync.py
+// (splits, HR zones and best efforts per run, sets per lift, all-time bests). Everything still works from the journal alone.
+async function loadTrData() {
+  S.trData = null;
+  try { const r = await S.store.readMeta(SYS + '/training-data.json'); if (r) S.trData = JSON.parse(r.text); } catch { }
+}
+const TRD = () => S.trData || {};
+const fmtSecs = s => fmtDur((s || 0) / 60);
+const fmtGap = s => Math.round(s) < 60 ? `${Math.round(s)} sec/km` : `${fmtSecs(s)} /km`;
+const paceOf = (secs, km) => km > 0 && secs > 0 ? secs / km : 0;   // seconds per km
+const fmtPaceS = p => p > 0 ? `${fmtSecs(p)} /km` : '';
+const BEST_LBL = { '1k': '1K', mile: 'Mile', '5k': '5K', '10k': '10K', half: 'Half marathon', marathon: 'Marathon' };
+const BEST_KM = { '400m': 0.4, 'half mile': 0.8047, '1k': 1, mile: 1.609, '2 mile': 3.219, '5k': 5, '10k': 10, '15k': 15, '10 mile': 16.09, '20k': 20, half: 21.0975, '30k': 30, marathon: 42.195 };
+// every run we know about: journal sessions joined to their Strava detail (same day, about the same distance)
+function trRuns() {
+  const k = '__trruns'; if (MEMO.has(k)) return MEMO.get(k);
+  const det = Object.entries(TRD().runs || {}).map(([id, r]) => ({ ...r, id })), used = new Set(), out = [];
+  for (const s of allSessions().filter(s => s.kind === 'run')) {
+    const d = det.find(r => !used.has(r.id) && r.date === s.date && Math.abs(r.km - s.km) < 0.2) || null;
+    if (d) used.add(d.id);
+    out.push({ date: s.date, km: d ? d.km : s.km, secs: d ? d.secs : Math.round((s.mins || 0) * 60), hr: (d && d.hr) || s.hr || 0, note: s.note, path: s.path, line: s.line, d });
+  }
+  for (const r of det) if (!used.has(r.id)) out.push({ date: r.date, km: r.km, secs: r.secs, hr: r.hr || 0, note: r.name, d: r });
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  MEMO.set(k, out); return out;
+}
+const runById = id => trRuns().find(r => r.d && r.d.id === String(id));
+function runFor(s) { return trRuns().find(r => r.path === s.path && r.line === s.line) || null; }
+// Riegel: T2 = T1 × (D2 / D1)^1.06
+const riegel = (secs, km, toKm = 42.195) => secs * Math.pow(toKm / km, 1.06);
+function goalSecs() {
+  const g = String(trCfg().goal || ''), m = /(\d):(\d\d)(?::(\d\d))?/.exec(g);
+  return m ? (+m[1] * 3600 + +m[2] * 60 + +(m[3] || 0)) : 0;
+}
+// the best marathon estimate from the efforts in a window: from 5K up only, since short efforts flatter it
+function predictFrom(runs) {
+  let best = null;
+  for (const r of runs) {
+    if (!r.d || /trail/i.test(r.d.sport || '')) continue;
+    const cands = Object.entries(r.d.best || {}).filter(([k]) => (BEST_KM[k] || 0) >= 5).map(([k, s]) => ({ k, s, km: BEST_KM[k] }));
+    if (!cands.length && r.km >= 5 && r.secs) cands.push({ k: 'run', s: r.secs, km: r.km });
+    for (const c of cands) { const t = riegel(c.s, c.km); if (!best || t < best.t) best = { t, from: c, run: r }; }
+  }
+  return best;
+}
+function prSources() {
+  const b = TRD().bests || {}, out = [];
+  for (const k of ['5k', '10k', 'half']) if (b[k]) out.push({ k, s: b[k].secs, km: BEST_KM[k], date: b[k].date, id: b[k].id });
+  return out;
+}
+function weekLoad(ws) {
+  const a = ymd(ws), b = ymd(addDays(ws, 7)); let load = 0;
+  for (const s of allSessions().filter(s => s.date >= a && s.date < b)) {
+    const r = s.kind === 'run' ? runFor(s) : null;
+    load += r && r.d && r.d.effort ? r.d.effort : (s.mins || 0) * (s.kind === 'run' ? 1.2 : s.kind === 'gym' ? 0.8 : 0.7);
+  }
+  return Math.round(load);
+}
+// load over the last 7 days against the 28 days before, as weekly averages
+function loadCheck() {
+  const k = '__load'; if (MEMO.has(k)) return MEMO.get(k);
+  const today = fromYmd(ymd()), sum = (from, days) => { let t = 0; for (let i = 0; i < days; i += 7) t += weekLoad(addDays(from, i)); return t; };
+  const acute = sum(addDays(today, -6), 7), chronic = sum(addDays(today, -34), 28) / 4, ratio = chronic ? acute / chronic : 0;
+  const v = { acute, chronic: Math.round(chronic), ratio, level: !chronic ? (acute ? 'new' : 'none') : ratio > 1.5 ? 'high' : ratio > 1.3 ? 'jump' : ratio < 0.8 ? 'low' : 'ok' };
+  MEMO.set(k, v); return v;
+}
+const isLower = g => /lower|leg|squat|hinge/i.test(g.name || '') || (g.lifts || []).some(l => /squat|deadlift|leg press|lunge/i.test(l.name));
+function gymSessions() { return Object.entries(TRD().gym || {}).map(([id, g]) => ({ ...g, id })).sort((a, b) => a.date.localeCompare(b.date)); }
+function liftSeries() {
+  const by = new Map();
+  for (const g of gymSessions()) for (const l of g.lifts || []) { if (!l.top) continue; if (!by.has(l.name)) by.set(l.name, []); by.get(l.name).push({ date: g.date, ...l }); }
+  return [...by.entries()].map(([name, pts]) => ({ name, pts, n: pts.length, last: pts[pts.length - 1], first: pts[0], best: pts.reduce((m, p) => p.e1rm > m.e1rm ? p : m, pts[0]) }))
+    .sort((a, b) => (b.n > 1) - (a.n > 1) || b.last.top - a.last.top || b.n - a.n);
+}
+// one series, drawn in an SVG that stretches; marks that must stay round are HTML dots on top
+function spark(vals, w = 110, h = 30) {
+  if (vals.length < 2) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals), Y = v => (h - 3 - (v - lo) / Math.max(0.0001, hi - lo) * (h - 6)).toFixed(1);
+  return `<svg class="pg-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${Y(v)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+const tipBox = (id, what = 'bar') => `<div class="pg-tip" id="pg-tip-${id}" aria-live="polite">Tap a ${what} for its numbers.</div>`;
+function viewProgress() {
+  const T = trCfg(), today = ymd(), runs = trRuns(), range = S.pgRange || '6m', zone = easyZone(), hasDet = !!S.trData;
+  const head = `<header class="page-head"><div><h1 class="sans">Progress</h1><p class="sub">${runs.length ? `${plural(runs.length, 'run')} since ${esc(relDay(runs[0].date))}.` : 'Your running and gym over time.'}${hasDet && TRD().updated ? ` Detail from Strava and Liftosaur, synced ${esc(ago(Date.parse(TRD().updated)))}.` : ''}</p></div>
+    <div class="row"><button class="btn" data-act="tr-setup">Set up</button></div></header>`;
+  if (!runs.length && !gymSessions().length) return `<div class="page wide">${head}<section class="block"><div class="empty">Nothing to show yet. Runs and gym sessions from your journal, and the detail the evening sync brings in from Strava and Liftosaur, fill this page.</div></section></div>`;
+
+  // 1. fitness trend: weekly (or monthly) distance with the long run inside each bar, and pace at easy heart rate
+  const weeks = range === 'all' ? null : range === '1y' ? 52 : 26, buckets = [];
+  if (weeks) for (let i = weeks - 1; i >= 0; i--) { const ws = addDays(mondayOf(new Date()), -7 * i), a = ymd(ws), b = ymd(addDays(ws, 7)), rr = runs.filter(r => r.date >= a && r.date < b); buckets.push({ lbl: `${ws.getDate()} ${MONTHS[ws.getMonth()].slice(0, 3)}`, title: `Week of ${shortDate(ws)}`, km: rr.reduce((t, r) => t + r.km, 0), long: Math.max(0, ...rr.map(r => r.km)), n: rr.length, on: i === 0 }); }
+  else if (runs.length) { const s = fromYmd(runs[0].date); for (let d = new Date(s.getFullYear(), s.getMonth(), 1); d <= new Date(); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) { const key = ymd(d).slice(0, 7), rr = runs.filter(r => r.date.startsWith(key)); buckets.push({ lbl: `${MONTHS[d.getMonth()].slice(0, 3)} ${String(d.getFullYear()).slice(2)}`, title: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, km: rr.reduce((t, r) => t + r.km, 0), long: Math.max(0, ...rr.map(r => r.km)), n: rr.length, on: key === today.slice(0, 7) }); } }
+  const maxKm = Math.max(1, ...buckets.map(b => b.km)), every = Math.ceil(buckets.length / 8);
+  const bars = buckets.map((b, i) => { const t = `${b.title}: ${fmtKm(b.km)} km over ${plural(b.n, 'run')}${b.long ? `, longest ${fmtKm(b.long)} km` : ''}`;
+    return `<button class="pg-b${b.on ? ' on' : ''}" data-act="pg-tip" data-for="fit" data-t="${esc(t)}" title="${esc(t)}" aria-label="${esc(t)}"><span class="pg-bc">${b.km ? `<span class="pg-bf" style="height:${(b.km / maxKm * 100).toFixed(1)}%"><span class="pg-bl" style="height:${(b.long / b.km * 100).toFixed(1)}%"></span></span>` : ''}</span><small>${(buckets.length - 1 - i) % every === 0 ? esc(b.lbl) : ''}</small></button>`; }).join('');
+  const rangeSeg = `<span class="seg">${[['6m', '6 months'], ['1y', '1 year'], ['all', 'All']].map(([v, l]) => `<button data-act="pg-range" data-v="${v}"${range === v ? ' class="on"' : ''}>${l}</button>`).join('')}</span>`;
+  const from = weeks ? ymd(addDays(mondayOf(new Date()), -7 * (weeks - 1))) : '0000';
+  const lastN = n => runs.filter(r => r.date > ymd(addDays(new Date(), -7 * n)));
+  const kmAvg = n => lastN(n).reduce((t, r) => t + r.km, 0) / n;
+  // easy runs: average HR inside the easy zone (3 bpm of slack above it, since older heart rates are estimates)
+  const easy = zone ? runs.filter(r => r.hr && r.km >= 2 && r.secs && r.hr >= zone[0] && r.hr <= zone[1] + 3 && !/trail/i.test((r.d && r.d.sport) || '') && r.date >= from) : [];
+  let easyChart = '';
+  if (!zone) easyChart = '<div class="empty">Set your easy heart rate zone in Set up to see your pace at easy effort over time.</div>';
+  else if (easy.length < 2) easyChart = `<div class="empty">Only ${plural(easy.length, 'run')} in this range had an average heart rate in your easy zone (${zone[0]}–${zone[1]}). Run a few at that effort and the trend shows here.</div>`;
+  else {
+    const ps = easy.map(r => paceOf(r.secs, r.km)), lo = Math.min(...ps), hi = Math.max(...ps), pad5 = Math.max(10, (hi - lo) * 0.12), y0 = lo - pad5, y1 = hi + pad5;
+    const t0 = fromYmd(weeks ? from : easy[0].date), span = Math.max(1, (fromYmd(today) - t0) / 864e5);
+    const X = d => ((fromYmd(d) - t0) / 864e5 / span * 100), Y = p => ((p - y0) / (y1 - y0) * 100); // faster (lower) is higher on the chart
+    const avg = easy.map((r, i) => { const w = easy.filter(q => q.date <= r.date && q.date > ymd(addDays(fromYmd(r.date), -42))); return { x: X(r.date), y: Y(w.reduce((t, q) => t + paceOf(q.secs, q.km), 0) / w.length) }; });
+    const firstM = easy.slice(0, Math.min(4, easy.length)), lastM = easy.slice(-Math.min(4, easy.length)), pm = a => a.reduce((t, r) => t + paceOf(r.secs, r.km), 0) / a.length, diff = pm(firstM) - pm(lastM);
+    easyChart = `<div class="pg-plot"><span class="tr-ax top">${esc(fmtSecs(y0))}</span><span class="tr-ax bot">${esc(fmtSecs(y1))}</span><div class="pg-area">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${avg.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+      ${easy.map(r => { const t = `${relDay(r.date)}: ${fmtKm(r.km)} km at ${fmtPaceS(paceOf(r.secs, r.km))}, HR ${r.hr}${r.d && r.d.hr_est ? ' (estimated)' : ''}`; return `<button class="pg-dot" style="left:${X(r.date).toFixed(2)}%;top:${Y(paceOf(r.secs, r.km)).toFixed(2)}%" data-act="${r.d ? 'run-detail' : 'pg-tip'}" data-id="${r.d ? esc(r.d.id) : ''}" data-for="easy" data-t="${esc(t)}" title="${esc(t)}" aria-label="${esc(t)}"></button>`; }).join('')}</div></div>
+      <p class="sub pg-note">Each dot is a run with average HR ${zone[0]}–${zone[1] + 3}. The line is the 6-week average; higher is faster. ${easy.length >= 4 ? `<b>${diff > 3 ? `${fmtGap(Math.abs(diff))} faster` : diff < -3 ? `${fmtGap(Math.abs(diff))} slower` : 'About the same'}</b> than your first easy runs in this range${diff > 3 ? ': your aerobic base is building.' : '.'}` : ''}</p>`;
+  }
+  const fitCard = `<section class="block"><h2 class="sec">Fitness trend<small>${rangeSeg}</small></h2>
+    <div class="tr-stats"><div><b>${fmtKm(kmAvg(4))}<i> km</i></b><span>Weekly average, 4 wks</span></div><div><b>${fmtKm(kmAvg(12))}<i> km</i></b><span>Weekly average, 12 wks</span></div><div><b>${fmtKm(Math.max(0, ...lastN(12).map(r => r.km)))}<i> km</i></b><span>Longest run, 12 wks</span></div></div>
+    <div class="pg-bars" role="img" aria-label="Running distance per ${weeks ? 'week' : 'month'}">${bars}</div>
+    <div class="pg-key"><span><i class="k1"></i>${weeks ? 'Weekly' : 'Monthly'} km</span><span><i class="k2"></i>Longest run inside it</span></div>${tipBox('fit')}
+    <h3 class="pg-h3">Pace at easy heart rate</h3>${easyChart}${easy.length >= 2 ? tipBox('easy', 'dot') : ''}</section>`;
+
+  // 2. race predictor
+  const gs = goalSecs(), r = raceInfo(), recent = predictFrom(runs.filter(x => x.date > ymd(addDays(new Date(), -84)))), yearP = predictFrom(runs.filter(x => x.date > ymd(addDays(new Date(), -365))));
+  let pbP = null; for (const p of prSources()) { const t = riegel(p.s, p.km); if (!pbP || t < pbP.t) pbP = { t, from: p }; }
+  const predRow = (lbl, p, why) => p ? `<div class="pg-pr"><span>${lbl}</span><b>${esc(fmtSecs(p.t))}</b><small>${esc(why(p))}</small></div>` : '';
+  const fromTxt = p => p.from.k === 'run' ? `from ${fmtKm(p.from.km)} km in ${fmtSecs(p.from.s)}, ${relDay(p.run.date)}` : `from your ${BEST_LBL[p.from.k] || p.from.k} in ${fmtSecs(p.from.s)}, ${relDay((p.run && p.run.date) || p.from.date)}`;
+  const need = gs ? ['5k', '10k', 'half'].map(k => `<div><b>${esc(fmtSecs(gs / Math.pow(42.195 / BEST_KM[k], 1.06)))}</b><span>${BEST_LBL[k]}</span></div>`).join('') : '';
+  const main = recent || yearP || pbP;
+  const predCard = `<section class="block"><h2 class="sec">Race predictor<small>${r ? esc(r.name) : 'Marathon'}</small></h2>
+    ${main ? `<div class="pg-big"><b>${esc(fmtSecs(main.t))}</b><span>${recent ? 'estimated marathon on recent form' : 'estimated marathon (no 5K-plus effort in the last 12 weeks)'}</span></div>${recent && runs.filter(x => x.date > ymd(addDays(new Date(), -84)) && x.km >= 5).length < 3 ? `<p class="sub pg-note">Only ${plural(runs.filter(x => x.date > ymd(addDays(new Date(), -84)) && x.km >= 5).length, 'run')} of 5 km or more in 12 weeks, so this is rough. A hard 5K or a parkrun gives a truer number.</p>` : ''}
+      ${gs ? `<div class="bar pg-goalbar"><span style="width:${Math.min(100, gs / main.t * 100).toFixed(1)}%"></span></div><p class="sub" style="margin:6px 0 10px">Goal ${esc(T.goal)}: ${main.t <= gs ? '<b>on track</b>.' : `${esc(fmtSecs(main.t - gs))} to find. That’s ${esc(fmtPaceS(gs / 42.195))} for 42.2 km.`}</p>` : ''}
+      <div class="pg-prs">${predRow('Last 12 weeks', recent, fromTxt)}${predRow('Last 12 months', yearP, fromTxt)}${predRow('From your bests', pbP, fromTxt)}</div>
+      ${need ? `<h3 class="pg-h3">Race times that point to ${esc(fmtSecs(gs))}</h3><div class="tr-stats">${need}</div>` : ''}
+      <p class="sub pg-note">Uses Riegel’s formula on your fastest 5K-or-longer efforts from Strava. It assumes marathon training behind you, so treat it as a best case until your long runs reach 30 km.</p>`
+      : '<div class="empty">Run 5 km or more and the estimate appears here.</div>'}</section>`;
+
+  // 3. personal bests
+  const B = TRD().bests || {}, BY = TRD().bests_by_year || {}, years = Object.keys(BY).sort().reverse().slice(0, 4);
+  const longest = runs.reduce((m, x) => x.km > (m ? m.km : 0) ? x : m, null);
+  const pbRow = (k, b) => { const run = b.id && runById(b.id); return `<button class="pg-pb" ${run ? `data-act="run-detail" data-id="${esc(b.id)}"` : 'disabled'}><span>${esc(BEST_LBL[k])}</span><b>${esc(fmtSecs(b.secs))}</b><small>${esc(fmtPaceS(b.secs / BEST_KM[k]))} · ${esc(relDay(b.date))}</small></button>`; };
+  const pbCard = `<section class="block"><h2 class="sec">Personal bests<small>From Strava best efforts</small></h2>
+    <div class="pg-pbs">${['1k', 'mile', '5k', '10k', 'half', 'marathon'].filter(k => B[k]).map(k => pbRow(k, B[k])).join('')}
+      ${longest ? `<button class="pg-pb" ${longest.d ? `data-act="run-detail" data-id="${esc(longest.d.id)}"` : `data-act="open-at" data-path="${esc(longest.path)}" data-line="${longest.line}"`}><span>Longest run</span><b>${fmtKm(longest.km)} km</b><small>${esc(fmtSecs(longest.secs))} · ${esc(relDay(longest.date))}</small></button>` : ''}</div>
+    ${!Object.keys(B).length ? '<div class="empty">Your fastest 5K, 10K and half come in with the evening sync.</div>' : ''}
+    ${years.length > 1 ? `<h3 class="pg-h3">Best each year</h3><div class="pg-yt"><div class="pg-yr hd"><span></span>${['1k', 'mile', '5k', '10k', 'half'].map(k => `<span>${BEST_LBL[k].replace(' marathon', '')}</span>`).join('')}</div>${years.map(y => `<div class="pg-yr"><b>${y}</b>${['1k', 'mile', '5k', '10k', 'half'].map(k => `<span>${BY[y][k] ? esc(fmtSecs(BY[y][k].secs)) : '–'}</span>`).join('')}</div>`).join('')}</div>` : ''}</section>`;
+
+  // 4. training load
+  const L = loadCheck(), lw = [...Array(16)].map((_, i) => { const ws = addDays(mondayOf(new Date()), -7 * (15 - i)); return { ws, v: weekLoad(ws), on: i === 15 }; });
+  lw.forEach(w => { w.avg = [1, 2, 3, 4].reduce((t, j) => t + weekLoad(addDays(w.ws, -7 * j)), 0) / 4; });
+  const maxL = Math.max(1, ...lw.map(w => Math.max(w.v, w.avg)));
+  const lmsg = { high: ['over', `The last 7 days are ${Math.round(L.ratio * 100)}% of your usual week. Jumps this big are when injuries happen: make the next few days easy.`], jump: ['warn', `The last 7 days are ${Math.round(L.ratio * 100)}% of your usual week. Fine for one week, but hold here before adding more.`], low: ['', `The last 7 days are ${Math.round(L.ratio * 100)}% of your usual week. Fine for a cutback or a busy week.`], ok: ['ok', `The last 7 days are ${Math.round(L.ratio * 100)}% of your usual week: a safe amount.`], new: ['', 'Back after a break: build up over three or four weeks rather than all at once.'], none: ['', 'No sessions in the last five weeks.'] }[L.level];
+  const loadCard = `<section class="block"><h2 class="sec">Training load<small>Last 16 weeks</small></h2>
+    <div class="tr-stats"><div><b>${L.acute}</b><span>Last 7 days</span></div><div><b>${L.chronic}</b><span>Usual week (4-wk avg)</span></div><div><b>${L.chronic ? `${Math.round(L.ratio * 100)}<i>%</i>` : '–'}</b><span>Of usual</span></div></div>
+    <p class="sub pg-load ${lmsg[0]}">${esc(lmsg[1])}</p>
+    <div class="pg-plot pg-lp"><div class="pg-area"><svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
+      ${lw.map((w, i) => `<rect x="${i * 10 + 1.5}" y="${(100 - w.v / maxL * 100).toFixed(2)}" width="7" height="${(w.v / maxL * 100).toFixed(2)}" rx="1" fill="${w.on ? 'var(--accent)' : 'var(--accent-l, #c9bdf5)'}"/>`).join('')}
+      <polyline points="${lw.map((w, i) => `${i * 10 + 5},${(100 - w.avg / maxL * 100).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>
+      ${lw.map((w, i) => `<button class="pg-hit" style="left:${i * 6.25}%;width:6.25%" data-act="pg-tip" data-for="load" data-t="${esc(`Week of ${shortDate(w.ws)}: load ${w.v}${w.avg ? `, 4-week average before it ${Math.round(w.avg)}` : ''}`)}" aria-label="${esc(`Week of ${shortDate(w.ws)}: load ${w.v}`)}"></button>`).join('')}</div></div>
+    <div class="pg-key"><span><i class="k1"></i>Weekly load</span><span><i class="k3"></i>4-week average before it</span></div>${tipBox('load', 'week')}
+    <p class="sub pg-note">Load is Strava’s relative effort for each run (it weighs time by heart rate). Gym and runs without it count about a point a minute.</p></section>`;
+
+  // 5. gym progress
+  const lifts = liftSeries(), gyms = gymSessions(), recentGym = gyms.filter(g => g.date > ymd(addDays(new Date(), -56)));
+  const liftRow = l => { const ch = l.last.top - l.first.top; return `<div class="pg-lift"><div><b>${esc(l.name)}</b><span class="sub" style="margin:0">${esc(`${fmtKm(l.last.top)} kg top set · ${plural(l.n, 'session')}`)}${l.n > 1 && ch ? ` · <span class="${ch > 0 ? 'pg-up' : 'pg-dn'}">${ch > 0 ? '+' : ''}${fmtKm(ch)} kg</span> since ${esc(relDay(l.first.date))}` : ''}</span></div>${spark(l.pts.map(p => p.top))}</div>`; };
+  // gym days around runs, last 8 weeks
+  const strip = [], start8 = addDays(mondayOf(new Date()), -49), issues = [];
+  const runDays = new Map(); for (const x of runs) runDays.set(x.date, Math.max(runDays.get(x.date) || 0, x.km));
+  for (let i = 0; i < 56; i++) { const k = ymd(addDays(start8, i)), g = gyms.filter(x => x.date === k), km = runDays.get(k) || 0; strip.push({ k, g: g.length, low: g.some(isLower), km, fut: k > today });
+    if (g.some(isLower)) { const nk = ymd(addDays(fromYmd(k), 1)), nkm = runDays.get(nk) || 0; if (nkm >= 10 || (km >= 10)) issues.push(`${relDay(k)}: legs in the gym ${km >= 10 ? 'on the same day as' : 'the day before'} a ${fmtKm(Math.max(km, nkm))} km run`); } }
+  const gymCard = `<section class="block"><h2 class="sec">Gym progress<small>${gyms.length ? `${plural(gyms.length, 'session')} from Liftosaur` : ''}</small></h2>
+    ${lifts.length ? `<div class="pg-lifts">${lifts.slice(0, S.pgAllLifts ? 99 : 6).map(liftRow).join('')}</div>${lifts.length > 6 ? `<button class="btn small ghost" data-act="pg-lifts">${S.pgAllLifts ? 'Show fewer' : `Show all ${lifts.length} lifts`}</button>` : ''}` : '<div class="empty">Your lifts show here once the sync brings in Liftosaur sessions with weights.</div>'}
+    <h3 class="pg-h3">Gym and runs, last 8 weeks</h3>
+    <div class="pg-strip" role="img" aria-label="Gym and run days over the last 8 weeks">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<small>${d}</small>`).join('')}${strip.map(d => `<span class="${d.fut ? 'fut' : ''}${d.k === today ? ' now' : ''}" title="${esc(`${relDay(d.k)}${d.km ? `: run ${fmtKm(d.km)} km` : ''}${d.g ? `${d.km ? ',' : ':'} gym${d.low ? ' (legs)' : ''}` : ''}`)}">${d.km ? `<i class="r${d.km >= 10 ? ' long' : ''}"></i>` : ''}${d.g ? `<i class="g${d.low ? ' low' : ''}"></i>` : ''}</span>`).join('')}</div>
+    <div class="pg-key"><span><i class="kr"></i>Run</span><span><i class="kr long"></i>10 km or more</span><span><i class="kg"></i>Gym</span><span><i class="kg low"></i>Legs day</span></div>
+    <p class="sub pg-note">${recentGym.length ? `${plural(recentGym.length, 'gym session')} in 8 weeks. ` : 'No gym sessions in the last 8 weeks. '}${issues.length ? `<b>Watch:</b> ${esc(issues.slice(-3).join('; '))}. Keep heavy leg days at least two days before a long run.` : recentGym.length ? 'No leg days right before a long run: good spacing.' : ''}</p></section>`;
+
+  // 7. body
+  const body = bodyStats(), wts = bodySeries().filter(x => x.weight), last = wts[wts.length - 1], stale = last && last.date < ymd(addDays(new Date(), -30));
+  const wk8 = [...Array(8)].map((_, i) => { const ws = addDays(mondayOf(new Date()), -7 * (7 - i)), a = ymd(ws), b = ymd(addDays(ws, 7)), rows = bodySeries().filter(x => x.date >= a && x.date < b); const kc = rows.filter(x => x.kcal), pr = rows.filter(x => x.protein);
+    return { ws, kcal: kc.length ? kc.reduce((t, x) => t + x.kcal, 0) / kc.length : 0, prot: pr.length ? pr.reduce((t, x) => t + x.protein, 0) / pr.length : 0, n: kc.length }; });
+  const mini = (key, target, unit, lbl) => { const mx = Math.max(1, target * 1.15, ...wk8.map(w => w[key])); if (!wk8.some(w => w[key])) return '';
+    return `<div class="pg-mini"><h3 class="pg-h3">${lbl}<small>${target ? `target ${target}${unit}` : ''}</small></h3><div class="pg-mb">${target ? `<span class="pg-tl" style="bottom:${(target / mx * 100).toFixed(1)}%"></span>` : ''}${wk8.map(w => `<button data-act="pg-tip" data-for="food" data-t="${esc(`Week of ${shortDate(w.ws)}: ${w[key] ? `${Math.round(w[key])}${unit} a day on average over ${plural(w.n, 'logged day')}` : 'nothing logged'}`)}" aria-label="${esc(`Week of ${shortDate(w.ws)}: ${Math.round(w[key])}${unit}`)}"><span style="height:${(w[key] / mx * 100).toFixed(1)}%"></span></button>`).join('')}</div></div>`; };
+  const bodyCard = `<section class="block"><h2 class="sec">Body<small>${last ? `Last weigh-in ${esc(lowRel(relDay(last.date)))}` : ''}</small></h2>
+    <div class="tr-stats pg-four"><div><b>${last ? fmtKm(last.weight) : '–'}<i> kg</i></b><span>${last ? (stale ? `Latest (${MONTHS[fromYmd(last.date).getMonth()].slice(0, 3)} ${last.date.slice(0, 4)})` : 'Latest') : 'Weight'}</span></div><div><b>${body.goal && last ? fmtKm(Math.max(0, last.weight - body.goal)) : '–'}<i> kg</i></b><span>${body.goal ? `To ${fmtKm(body.goal)} kg` : 'To goal'}</span></div><div><b>${body.kcalAvg || '–'}</b><span>kcal/day, 7 days</span></div><div><b>${body.protAvg || '–'}<i>${body.protAvg ? ' g' : ''}</i></b><span>protein/day, 7 days</span></div></div>
+    ${wts.length >= 2 && !stale ? weightChart(body.goal) : `<div class="wu-nudge" style="margin:4px 0 10px"><span>${last ? `<b>Your last weigh-in was ${esc(lowRel(relDay(last.date)))} (${fmtKm(last.weight)} kg).</b> ` : '<b>No weigh-ins yet.</b> '}Weigh in two or three mornings a week, after the loo and before breakfast, and a 7-day trend line appears here against your ${body.goal ? `${fmtKm(body.goal)} kg ` : ''}goal.</span><button class="btn small primary" data-act="nav" data-view="training">Log today</button></div>`}
+    <div class="pg-minis">${mini('kcal', body.kcalT, '', 'Calories a day')}${mini('prot', body.protT, ' g', 'Protein a day')}</div>${wk8.some(w => w.kcal || w.prot) ? tipBox('food') : '<div class="empty">Calories and protein from Calories Club show here by week.</div>'}</section>`;
+
+  // 6. run detail entry point: recent runs with detail
+  const recentRuns = runs.slice(-8).reverse();
+  const runsCard = `<section class="block"><h2 class="sec">Runs<small>Tap one for splits and heart rate</small></h2>${recentRuns.map(x => `<button class="pg-run" ${x.d ? `data-act="run-detail" data-id="${esc(x.d.id)}"` : `data-act="open-at" data-path="${esc(x.path)}" data-line="${x.line}"`}><span class="tr-ic" aria-hidden="true">${TR_ICON.run}</span><span><b>${esc((x.d && x.d.name) || x.note || 'Run')}</b><small>${esc([relDay(x.date), `${fmtKm(x.km)} km`, fmtSecs(x.secs), fmtPaceS(paceOf(x.secs, x.km)), x.hr ? `HR ${x.hr}` : ''].filter(Boolean).join(' · '))}</small></span><span class="pg-chev" aria-hidden="true">›</span></button>`).join('')}</section>`;
+
+  return `<div class="page wide">${head}<div class="tr-grid"><div>${fitCard}${loadCard}${gymCard}</div><div>${predCard}${pbCard}${runsCard}${bodyCard}</div></div></div>`;
+}
+function runDetailDialog(id) {
+  const x = runById(id); if (!x) return toast('No detail for that run yet.');
+  const d = x.d, zone = easyZone(), zs = TRD().hr_zones || [], pace = paceOf(d.secs, d.km);
+  const stat = (v, l) => v ? `<div><b>${v}</b><span>${l}</span></div>` : '';
+  const sp = d.splits || [], fastest = Math.min(...sp.map(s => s[0] / (s[3] || 1))), slowest = Math.max(...sp.map(s => s[0] / (s[3] || 1)));
+  const splitRows = sp.map((s, i) => { const p = s[0] / (s[3] || 1), w = slowest > fastest ? 35 + (slowest - p) / (slowest - fastest) * 65 : 100;
+    return `<div class="pg-split${p === fastest && sp.length > 2 ? ' best' : ''}"><span>${s[3] ? fmtKm(i + s[3]) : i + 1}</span><span class="pg-sb"><span style="width:${w.toFixed(0)}%"></span></span><b>${esc(fmtSecs(p))}</b><span>${s[1] || ''}</span></div>`; }).join('');
+  const zt = (d.zones || []).reduce((a, b) => a + b, 0);
+  const zoneBar = zt ? `<div class="pg-zbar">${d.zones.map((s, i) => s ? `<span class="z${i + 1}" style="width:${(s / zt * 100).toFixed(1)}%" title="Zone ${i + 1}: ${fmtDur(s / 60, false)}"></span>` : '').join('')}</div>
+    <div class="pg-zl">${d.zones.map((s, i) => `<div><i class="z${i + 1}"></i><b>Z${i + 1}</b> ${zs[i] ? `<small>${zs[i].max ? `${zs[i].min}–${zs[i].max}` : `${zs[i].min}+`}</small>` : ''}<span>${Math.round(s / zt * 100)}% · ${esc(fmtDur(s / 60, false) || '0 min')}</span></div>`).join('')}</div>` : '';
+  const bests = Object.entries(d.best || {}).filter(([k]) => BEST_KM[k] >= 1);
+  const pbs = TRD().bests || {};
+  modal(`<h2>${esc(d.name || 'Run')}</h2><p class="sub" style="margin:-6px 0 12px">${esc(longDate(fromYmd(d.date)))} ${d.date.slice(0, 4)}${d.temp != null ? ` · ${d.temp}°C` : ''}</p>
+    <div class="tr-stats">${stat(`${fmtKm(d.km)}<i> km</i>`, 'Distance')}${stat(esc(fmtSecs(d.secs)), d.elapsed && d.elapsed - d.secs > 60 ? `Moving (${esc(fmtSecs(d.elapsed))} total)` : 'Time')}${stat(`${esc(fmtSecs(pace))}<i> /km</i>`, 'Pace')}
+      ${stat(d.hr ? `${d.hr}${d.maxhr ? `<i> / ${d.maxhr}</i>` : ''}` : '', d.maxhr ? 'Avg / max HR' : d.hr_est ? 'Avg HR (estimate)' : 'Avg HR')}${stat(d.elev ? `${d.elev}<i> m</i>` : '', 'Climb')}${stat(d.effort || '', 'Relative effort')}${stat(d.cad || '', 'Cadence')}</div>
+    ${sp.length ? `<h3 class="pg-h3">Splits<small>pace · HR</small></h3><div class="pg-splits">${splitRows}</div>` : '<p class="sub">Splits come in with the evening sync for runs from December 2026, plus the nine runs since July 2026.</p>'}
+    ${zoneBar ? `<h3 class="pg-h3">Heart rate zones</h3>${zoneBar}` : ''}
+    ${bests.length ? `<h3 class="pg-h3">Best efforts in this run</h3><div class="pg-be">${bests.map(([k, s]) => `<span${pbs[k] && pbs[k].id === d.id ? ' class="pr"' : ''}>${esc(BEST_LBL[k] || k)} <b>${esc(fmtSecs(s))}</b>${pbs[k] && pbs[k].id === d.id ? ' · PB' : ''}</span>`).join('')}</div>` : ''}
+    ${d.desc || (x.note && x.note !== d.name) ? `<h3 class="pg-h3">Notes</h3>${d.desc ? `<p style="margin:0 0 6px">${esc(d.desc)}</p>` : ''}${x.note && x.note !== d.name ? `<p class="sub" style="margin:0">${esc(x.note)}</p>` : ''}` : ''}
+    <div class="foot">${x.path ? `<button class="btn" data-act="pg-open" data-path="${esc(x.path)}" data-line="${x.line}">Open day note</button>` : ''}<a class="btn" href="https://www.strava.com/activities/${encodeURIComponent(d.id)}" target="_blank" rel="noopener">Strava</a><button class="btn primary" data-act="close-modal">Done</button></div>`, { cls: 'pg-modal' });
 }
 // the Today card: what's on today, the week so far and the countdown
 function trainingCard() {
@@ -8477,6 +8780,11 @@ const ACT = {
   'tr-log'(el) { logSessionDialog({ kind: el.dataset.kind || 'run', date: el.dataset.date || ymd(), note: el.dataset.note || '', path: el.dataset.path || '', line: el.dataset.line !== undefined ? +el.dataset.line : null }); },
   'tr-setup'() { trainingSetupDialog(); },
   'tr-week'(el) { S.trOff = +el.dataset.v || 0; renderMain(); },
+  'pg-range'(el) { S.pgRange = el.dataset.v; renderMain(); },
+  'pg-lifts'() { S.pgAllLifts = !S.pgAllLifts; renderMain(); },
+  'pg-tip'(el) { const t = $('#pg-tip-' + el.dataset.for); if (t) t.textContent = el.dataset.t; $$('[data-act="pg-tip"].sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); },
+  'run-detail'(el) { runDetailDialog(el.dataset.id); },
+  'pg-open'(el) { closeModal(); ACT['open-at'](el); },
   'tr-body-save'() { saveBodyToday(); },
   'hb-toggle'(el) { toggleHabit(el.dataset.id); },
   'hb-edit'() { habitsDialog(); },
