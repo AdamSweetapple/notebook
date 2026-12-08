@@ -2301,6 +2301,7 @@ async function saveNote(path, text) {
   const n = parseNote(path, text, mtime);
   S.notes.set(path, n); reindex();
   if (S.cur === path && S.mergedNote === path) { S.mergedNote = null; const ta = $('#ed'); if (ta && !S.dirty) { ta.value = text; renderPreview(); } }
+  if (!path.startsWith(SYS + '/')) scheduleStats();
   return n;
 }
 async function loadCfg() {
@@ -2319,7 +2320,7 @@ async function loadVault() {
   const b = await S.store.readMeta(BIN_INDEX);
   if (b) { try { S.bin = JSON.parse(b.text).filter(x => S.notes.has(x.bin)); } catch { } }
   await loadCalendar();
-  S.lastScan = Date.now();
+  S.lastScan = Date.now(); scheduleStats();
 }
 
 // ---------- text edits ----------
@@ -6560,6 +6561,29 @@ function wipDialog() {
   };
 }
 
+
+// ---------- today so far: numbers other apps can use (n8n passes them to Habits First to unlock apps) ----------
+// Written to _system/today.json in a GitHub notebook a few seconds after anything changes, only when a number moved.
+function todayStats() {
+  const k = ymd(), d = S.notes.get(dailyPath(new Date())), all = visible().flatMap(n => n.tasks || []);
+  const done = all.filter(t => t.done && t.doneOn === k), focus = d ? focusOf(d) : [];
+  const journal = d ? sectionLines(d.text, 'Journal').join(' ').replace(/[#*_>\[\]()`~|-]/g, ' ').split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).length : 0;
+  const ss = allSessions().filter(s => s.date === k), runs = ss.filter(s => s.kind === 'run');
+  const hb = HB().filter(h => hbOn(h, new Date()) && (!h.created || k >= h.created));
+  return { date: k, actions_done: done.length, hard_thing: done.some(t => FROG_RE.test(t.raw)) ? 1 : 0,
+    focus_done: focus.filter(t => t.done).length, focus_total: focus.length, journal_words: journal,
+    training_sessions: ss.length, training_minutes: Math.round(ss.reduce((a, s) => a + (s.mins || 0), 0)), run_km: Math.round(runs.reduce((a, s) => a + (s.km || 0), 0) * 10) / 10,
+    habits_done: hb.filter(h => habitDone(h, k)).length, habits_total: hb.length,
+    protein: Math.round(+((d && d.fm.protein) || 0)), kcal: Math.round(+((d && d.fm.kcal) || 0)) };
+}
+let statsT = null, statsLast = '';
+function scheduleStats() { if (!S.store || S.store.kind !== 'github' || !S.cfg.setupDone) return; clearTimeout(statsT); statsT = setTimeout(() => writeStats().catch(() => { }), 6000); }
+async function writeStats() {
+  if (!S.store || S.store.kind !== 'github') return;
+  const s = todayStats(), key = JSON.stringify(s); if (key === statsLast) return;
+  try { const old = await S.store.readMeta(SYS + '/today.json'); if (old) { const o = JSON.parse(old.text); delete o.updated; if (JSON.stringify(o) === key) { statsLast = key; return; } } } catch { }
+  await S.store.write(SYS + '/today.json', JSON.stringify({ ...s, updated: new Date().toISOString() }, null, 1) + '\n'); statsLast = key;
+}
 
 // ---------- countdowns: big dates, with the days off you actually have before each ----------
 const CD = () => (S.cfg.countdowns = S.cfg.countdowns || []);
