@@ -815,6 +815,20 @@ body.theme-new .tedit-bar{border-radius:var(--r)}
 body.theme-new .thidden{border-radius:var(--r)}
 .thidden .lgrp{margin:0 8px 0 0}
 .tcust{margin-top:4px;text-align:right}
+.tmore{margin:2px 0 14px;border-radius:14px;background:var(--card,var(--bg));border:1px solid var(--line)}
+.tmore>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:12px 16px;font-size:14px;min-height:44px;box-sizing:border-box}
+.tmore>summary::-webkit-details-marker{display:none}
+.tmore>summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);flex:none;align-self:center;transition:transform .15s}
+.tmore[open]>summary::before{transform:rotate(45deg)}
+.tmore>summary b{white-space:nowrap}
+.tmore>summary span{flex:1;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sch-work{display:flex;align-items:center;gap:12px;padding:8px 10px;margin:0 0 8px;border-radius:10px;background:var(--hl);font-size:14px}
+.sch-work .sch-tbt{padding-top:0;min-width:46px}
+.sch-work.past{opacity:.55}
+.sch-work.off{background:var(--soft,var(--hl))}
+@media (max-width:760px){.hero-m.none{display:none}}
+.tmore>.tcols{padding:0 12px 4px}
+.tsec.editing.is-folded{opacity:.75}
 .wk-body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .wk-body .wk-t{width:100%}
 .wk-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -3974,8 +3988,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-refresh';
+const APP_VERSION = '2026.12.08-today';
 const CHANGES = [
+  { v: '2026.12.08-today', title: 'A shorter Today', items: [
+    'Today opens with what matters for today: your focus, the schedule with your shift and when to leave, training, habits and actions.',
+    'Countdowns, goals, birthdays, keep in touch and links fold away under More on Today at the bottom. A countdown comes back up when it’s two weeks away.',
+    'The commute card only shows on days you’re working.',
+    'Customise this page to choose what sits on top and what goes into More.'
+  ] },
   { v: '2026.12.08-refresh', title: 'A fresh look', items: [
     'A lighter, calmer design: a soft lavender background, rounder cards, and a light menu with violet marking the page you’re on.',
     'On your phone the top bar is see-through, the selected tab in the bottom bar is highlighted, and the formatting buttons only show while you’re editing a note.',
@@ -4606,7 +4626,8 @@ const TODAY2_DESC = { focus2: 'Capture box and the two or three things for today
   birthdays: 'Birthdays in the next 30 days, from People', lists: 'A saved list from Tasks, kept live', deadlines: 'Project target dates in the next 30 days, with progress', blocked: 'Projects held up, and by what', upcoming: 'Events over the next seven days', touch: 'People you’re due to catch up with',
   wins: 'Everything you’ve ticked off since Monday', time: 'Where your time went this week, by project', tidy: 'Unlinked notes, stale Inbox items and projects with no next action', links: 'The sites you use every day' };
 const TODAY2_NEW = [];
-const TODAY2_DEFAULT = () => ({ cols: 2, left: ['focus2', 'habits', 'schedule', 'goals'], right: ['training', 'countdown', 'commute', 'actions', 'birthdays', 'touch', 'links'], hidden: ['people', 'upcoming', 'wins', 'projects', 'deadlines', 'note', 'lists', 'glance', 'recent', 'tidy', 'blocked', 'decisions', 'time'] });
+// Today opens with what matters for today's shift and training; the rest waits under "More on Today"
+const TODAY2_DEFAULT = () => ({ cols: 2, left: ['focus2', 'schedule', 'training', 'habits'], right: ['actions', 'commute', 'countdown', 'goals', 'birthdays', 'touch', 'links'], fold: ['goals', 'countdown', 'birthdays', 'touch', 'links'], hidden: ['people', 'upcoming', 'wins', 'projects', 'deadlines', 'note', 'lists', 'glance', 'recent', 'tidy', 'blocked', 'decisions', 'time'] });
 const classicToday = () => UI.todayStyle === 'classic';
 const TSECS = () => classicToday() ? TODAY_SECS : TODAY2_SECS;
 const TDEF = () => classicToday() ? TODAY_DEFAULT() : TODAY2_DEFAULT();
@@ -4623,17 +4644,30 @@ function todayLayout() {
     list.splice(at, 0, k);
   }
   for (const k of ['left', 'right', 'hidden']) L[k] = L[k].filter(x => TSECS()[x]);
+  // layouts saved before folding existed get the default fold too, so Today starts short everywhere
+  if (!Array.isArray(L.fold)) L.fold = (D.fold || []).slice();
+  L.fold = L.fold.filter(x => TSECS()[x] && !L.hidden.includes(x));
   return L;
 }
+// a folded card comes up when it matters today, and the commute card folds away on days you aren't working
+function todayAutoFold(k) {
+  if (classicToday()) return null;
+  if (k === 'commute') { const w = dayWork(ymd()); return w && w.kind === 'shift' ? null : 'fold'; }
+  if (k === 'countdown') { const c = countdownList()[0]; return c && countdownInfo(c).days <= 14 ? 'show' : null; }
+  return null;
+}
+const todayFolded = (L, k) => { const a = todayAutoFold(k); return a === 'show' ? false : a === 'fold' ? true : L.fold.includes(k); };
 const saveTodayLayout = L => { UI[TKEY()] = L; saveUI(); };
 function todayBody(secs) {
   const L = todayLayout(), ed = !!S.todayEdit;
   const card = k => {
     const html = (secs[k] || '').trim(); if (!html) return '';
-    return ed ? `<div class="tsec editing" data-tsec="${k}" draggable="true"><div class="tsec-bar"><span class="tsec-h" aria-hidden="true">⠿</span><span>${esc(TSECS()[k])}</span><button class="btn small" data-act="today-hide" data-sec="${k}">Hide</button></div>${html}</div>` : `<div class="tsec" data-tsec="${k}">${html}</div>`;
+    const f = L.fold.includes(k);
+    return ed ? `<div class="tsec editing${f ? ' is-folded' : ''}" data-tsec="${k}" draggable="true"><div class="tsec-bar"><span class="tsec-h" aria-hidden="true">⠿</span><span>${esc(TSECS()[k])}</span>${f ? '<span class="tag">In More</span>' : ''}<button class="btn small" data-act="today-fold" data-sec="${k}">${f ? 'Keep on top' : 'Move to More'}</button><button class="btn small" data-act="today-hide" data-sec="${k}" style="margin-left:0">Hide</button></div>${html}</div>` : `<div class="tsec" data-tsec="${k}">${html}</div>`;
   };
-  const col = (name, list) => `<div class="tcol" data-tcol="${name}">${list.map(card).join('')}${ed ? `<div class="tdrop-end" data-tcol-end="${name}">Drop here to put a section at the bottom</div>` : ''}</div>`;
-  const bar = ed ? `<div class="tedit-bar"><span><b>Customising Today.</b> Drag sections to move them, or hide the ones you don’t use.</span>
+  const top = list => ed ? list : list.filter(k => !todayFolded(L, k));
+  const col = (name, list) => `<div class="tcol" data-tcol="${name}">${top(list).map(card).join('')}${ed ? `<div class="tdrop-end" data-tcol-end="${name}">Drop here to put a section at the bottom</div>` : ''}</div>`;
+  const bar = ed ? `<div class="tedit-bar"><span><b>Customising Today.</b> Drag sections to move them, move the ones you check now and then to More, or hide the ones you don’t use.</span>
     <span class="row"><span class="seg"><button data-act="today-cols" data-cols="1"${L.cols === 1 ? ' class="on"' : ''}>One column</button><button data-act="today-cols" data-cols="2"${L.cols !== 1 ? ' class="on"' : ''}>Two columns</button></span>
     <span class="seg"><button data-act="today-style" data-v="new"${classicToday() ? '' : ' class="on"'}>New layout</button><button data-act="today-style" data-v="classic"${classicToday() ? ' class="on"' : ''}>Classic</button></span>
     <button class="btn small" data-act="today-reset">Reset</button><button class="btn small primary" data-act="today-edit">Done</button></span></div>` : '';
@@ -4642,7 +4676,14 @@ function todayBody(secs) {
   const fresh = !ed && !classicToday() ? TODAY2_NEW.filter(k => L.hidden.includes(k) && !(UI.cardsSeen || []).includes(k)) : [];
   const nudge = fresh.length ? `<div class="tnudge"><span><b>${fresh.length === 1 ? 'A new card' : `${fresh.length} new cards`} for Today:</b> ${fresh.map(k => esc(TSECS()[k])).join(', ')}.</span><span class="row"><button class="btn small primary" data-act="today-edit">Add cards</button><button class="btn small ghost" data-act="cards-seen">Not now</button></span></div>` : '';
   const cols = L.cols === 1 ? `<div class="tcols one">${col('left', [...L.left, ...L.right])}</div>` : `<div class="cols tcols">${col('left', L.left)}${col('right', L.right)}</div>`;
-  return bar + cols + hidden + nudge + (ed ? '' : `<div class="tcust"><button class="btn small ghost" data-act="today-edit">Customise this page</button></div>`);
+  let more = '';
+  if (!ed) {
+    const has = k => todayFolded(L, k) && (secs[k] || '').trim(), mc = list => `<div class="tcol">${list.filter(has).map(k => `<div class="tsec" data-tsec="${k}">${secs[k].trim()}</div>`).join('')}</div>`;
+    const names = [...L.left, ...L.right].filter(has).map(k => TSECS()[k]);
+    if (names.length) more = `<details class="tmore"${UI.todayMoreOpen ? ' open' : ''}><summary data-act="today-more"><b>More on Today</b><span>${esc(names.join(', '))}</span></summary>
+      ${L.cols === 1 ? `<div class="tcols one">${mc([...L.left, ...L.right])}</div>` : (() => { const all = [...L.left, ...L.right].filter(has); return `<div class="cols tcols">${mc(all.filter((_, i) => i % 2 === 0))}${mc(all.filter((_, i) => i % 2))}</div>`; })()}</details>`;
+  }
+  return bar + cols + more + hidden + nudge + (ed ? '' : `<div class="tcust"><button class="btn small ghost" data-act="today-edit">Customise this page</button></div>`);
 }
 function moveTodaySec(id, toCol, beforeId) {
   const L = todayLayout();
@@ -4795,8 +4836,11 @@ function viewToday() {
       if (pd.points.length) bits.push(`<div class="grp">Talking points</div>${pd.points.slice(0, 4).map(x => `<div class="tp-row"><button class="src" data-act="open" data-path="${esc(x.path)}">${esc(x.who)}</button> ${inline(x.text)}</div>`).join('')}`);
       prepH = bits.length ? `<div class="sch-prep">${bits.join('')}</div>` : ''; }
     const laterEv = !todays.length ? S.events.filter(e => !e.allDay && e.start > now).sort((a, b) => a.start - b.start)[0] : null;
-    const schedule = `<section class="block"><h2 class="sec">Schedule<small>${S.calMeta ? `Calendar updated ${esc(ago(Date.parse(S.calMeta.updated || '') || Date.now()))}` : ''}</small></h2>
-      ${(() => { const tbs = open.filter(t => t.due === today && t.at).map(t => ({ tb: t, start: atTime(now, t.at), end: t.until ? atTime(now, t.until) : new Date(atTime(now, t.at).getTime() + 30 * 60000) })); const all = [...todays.map(e => ({ e, start: e.start, end: e.end || e.start })), ...tbs].sort((a, b) => a.start - b.start); return all.length ? all.map(x => x.e ? (() => { const e = x.e, isNext = nxt && e.id === nxt.id; return `<div class="sch-ev${isNext ? ' next' : ''}${(e.end || e.start) <= now ? ' past' : ''}">${evRow(e)}${isNext ? prepH : ''}</div>`; })() : `<div class="sch-ev sch-tb${x.end <= now ? ' past' : ''}"><span class="sch-tbt">${hm(x.start)}<small>to ${hm(x.end)}</small></span>${taskRow(x.tb)}</div>`).join('') : ''; })() || (todays.length ? '' : `<div class="empty">Nothing in the calendar today.${laterEv ? ` Next: ${esc(laterEv.subject)}, ${esc(lowRel(relDay(ymd(laterEv.start))))} ${hm(laterEv.start)}.` : ''} Drag actions onto a time in Week to block out time for them.</div>`)}</section>`;
+    // today's shift (or leave) leads the schedule, with when to set off
+    const wk0 = dayWork(today), cm0 = +SH().commute || 0;
+    const workLine = !wk0 ? '' : wk0.kind === 'shift' ? `<div class="sch-work${atMin(now, Math.min(1440, wk0.b)) <= now ? ' past' : ''}"><span class="sch-tbt">${esc(wk0.text.split('–')[0])}<small>to ${esc(wk0.text.split('–')[1])}</small></span><div><b>${wk0.changed ? 'Changed shift' : 'Shift'}</b>${cm0 && wk0.a - cm0 >= 0 ? `<span class="sub" style="margin:0"> · leave at ${hm(atMin(now, wk0.a - cm0))}</span>` : ''}</div></div>` : `<div class="sch-work off"><b>${wk0.kind === 'leave' ? '🌴 ' : ''}${esc(wk0.label)}</b></div>`;
+    const schedule = `<section class="block"><h2 class="sec">Schedule<small>${S.calMeta ? `Calendar updated ${esc(ago(Date.parse(S.calMeta.updated || '') || Date.now()))}` : ''}</small></h2>${workLine}
+      ${(() => { const tbs = open.filter(t => t.due === today && t.at).map(t => ({ tb: t, start: atTime(now, t.at), end: t.until ? atTime(now, t.until) : new Date(atTime(now, t.at).getTime() + 30 * 60000) })); const all = [...todays.map(e => ({ e, start: e.start, end: e.end || e.start })), ...tbs].sort((a, b) => a.start - b.start); return all.length ? all.map(x => x.e ? (() => { const e = x.e, isNext = nxt && e.id === nxt.id; return `<div class="sch-ev${isNext ? ' next' : ''}${(e.end || e.start) <= now ? ' past' : ''}">${evRow(e)}${isNext ? prepH : ''}</div>`; })() : `<div class="sch-ev sch-tb${x.end <= now ? ' past' : ''}"><span class="sch-tbt">${hm(x.start)}<small>to ${hm(x.end)}</small></span>${taskRow(x.tb)}</div>`).join('') : ''; })() || (todays.length ? '' : `<div class="empty">Nothing${workLine ? ' else' : ''} in the calendar today.${laterEv ? ` Next: ${esc(laterEv.subject)}, ${esc(lowRel(relDay(ymd(laterEv.start))))} ${hm(laterEv.start)}.` : ''} Drag actions onto a time in Week to block out time for them.</div>`)}</section>`;
     // actions with tabs
     const aTab = UI.tab_actions || 'today', dueNow = [...due];
     const actions = `<section class="block"><h2 class="sec">Actions<small><button class="btn small ghost" data-act="nav" data-view="tasks">All tasks</button></small></h2>
@@ -4880,7 +4924,7 @@ function viewToday() {
   ].filter(Boolean).join('');
   const hero = `<header class="hero">
       <div class="hero-l">${greeting() ? `<span class="hm-lbl">${esc(greeting())}</span>` : ''}<h1 class="serif">${esc(longDate(now))}</h1><p class="sub">${(() => { const w = dayWork(today); return w ? `<b class="hero-w ${w.kind}">${w.kind === 'leave' ? '🌴 ' : ''}${esc(w.label)}</b> · ` : ''; })()}${plural(doneToday, 'action')} done · ${meetsLeft ? `${plural(meetsLeft, 'event')} left` : 'nothing else in the calendar'} · ${ft.afterHours ? 'day’s done' : `${dur(ft.total)} free`}</p></div>
-      <div class="hero-m${liveEv ? ' live' : ''}">${nextUp ? `<span class="hm-lbl">${liveEv ? '<span class="mb-dot"></span>Now' : 'Next'}</span><b>${esc(nextLbl)}</b><span class="row" style="flex-wrap:nowrap;gap:6px">${nextUp.joinUrl ? `<a class="btn small primary" href="${esc(nextUp.joinUrl)}" target="_blank" rel="noopener" data-act="ev-note" data-ev="${nIdx}">Join</a>` : ''}<button class="btn small" data-act="ev-note" data-ev="${nIdx}">${nNote ? 'Open note' : 'Create note'}</button></span>` : `<span class="hm-lbl">Calendar</span><b>Nothing else in the calendar today</b>`}</div>
+      <div class="hero-m${liveEv ? ' live' : ''}${nextUp ? '' : ' none'}">${nextUp ? `<span class="hm-lbl">${liveEv ? '<span class="mb-dot"></span>Now' : 'Next'}</span><b>${esc(nextLbl)}</b><span class="row" style="flex-wrap:nowrap;gap:6px">${nextUp.joinUrl ? `<a class="btn small primary" href="${esc(nextUp.joinUrl)}" target="_blank" rel="noopener" data-act="ev-note" data-ev="${nIdx}">Join</a>` : ''}<button class="btn small" data-act="ev-note" data-ev="${nIdx}">${nNote ? 'Open note' : 'Create note'}</button></span>` : `<span class="hm-lbl">Calendar</span><b>Nothing else in the calendar today</b>`}</div>
       <div class="hero-r"><div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="daily">Today’s journal</button><button class="btn" data-act="new">New note</button><button class="btn" data-act="wrap-up">Wrap up</button>${S.cfg.icsUrl ? `<button class="btn" data-act="sync" title="Fetch the latest calendar">${syncLabel()}</button>` : ''}</div>
         ${ft.afterHours ? '' : `<button class="btn small hero-focus" data-act="focus-next" title="Start a focus session that ends 5 minutes before your next event">◎ Focus until ${ft.nextMeet ? 'next event' : 'end of day'} · ${esc(timeLine.replace(/^Free now until /, 'free until ').replace(/^Next free /, 'next free '))}</button>`}</div>
     </header>${outcomesStrip()}${chips2 ? `<div class="achips">${chips2}</div>` : ''}${(() => { const f = freshNeeded(); return f ? `<div class="tnudge fresh"><span><b>${f.away >= 3 ? `Welcome back. ` : ''}${plural(f.od, 'overdue action')}${f.train ? `, including ${plural(f.train, 'missed session')}` : ''}.</b> Clear the decks and pick three things for today.</span><span class="row"><button class="btn small primary" data-act="fresh-start">Fresh start</button><button class="btn small ghost" data-act="fresh-skip">Not today</button></span></div>` : ''; })()}${frogStrip()}`;
@@ -8140,6 +8184,8 @@ const ACT = {
   'tidy-stale'() { S.tf = { ...TF_BLANK(), due: 'none', owed: 'mine', group: 'project' }; go({ name: 'tasks' }); toast('Actions with no date. Give them a date, park them as someday or delete them.'); },
   't-tab'(el) { UI['tab_' + el.dataset.card] = el.dataset.t; saveUI(); renderMain(); },
   'today-edit'() { S.todayEdit = !S.todayEdit; if (!S.todayEdit) { UI.cardsSeen = [...new Set([...(UI.cardsSeen || []), ...TODAY2_NEW])]; saveUI(); } renderMain(); },
+  'today-fold'(el) { const L = todayLayout(), k = el.dataset.sec; L.fold = L.fold.includes(k) ? L.fold.filter(x => x !== k) : [...L.fold, k]; saveTodayLayout(L); renderMain(); },
+  'today-more'(el, e) { if (e) e.preventDefault(); const d = el.closest('details'); if (!d) return; d.open = !d.open; UI.todayMoreOpen = d.open ? 1 : 0; saveUI(); },
   'today-hide'(el) { const L = todayLayout(), k = el.dataset.sec; L.left = L.left.filter(x => x !== k); L.right = L.right.filter(x => x !== k); if (!L.hidden.includes(k)) L.hidden.push(k); saveTodayLayout(L); renderMain(); },
   'today-show'(el) { const L = todayLayout(), k = el.dataset.sec; L.hidden = L.hidden.filter(x => x !== k); (L.cols === 1 || TDEF().left.includes(k) ? L.left : L.right).push(k); saveTodayLayout(L); renderMain(); },
   'today-cols'(el) {
