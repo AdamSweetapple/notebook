@@ -1152,7 +1152,7 @@ nav button.on .ni{opacity:1;color:#b9afff}
 .side-rail nav .sep{width:30px;margin:6px auto}
 @media (max-width:760px){.shell.side-rail{grid-template-columns:1fr}.side-rail .side{align-items:stretch;padding:10px}.side-rail nav .nl,.side-rail .bl{display:inline}.ni{display:none}}
 
-/* ================= Refreshed look (switch back to Classic under Automations > Display) ================= */
+/* ================= Refreshed look (switch back to Classic under Settings > Display) ================= */
 body.theme-new{
   --bg:#ffffff;--canvas:#f6f4f0;--card:#ffffff;--panel:#f2f0ec;--line:#e6e3dd;--grey:#ece9e3;
   --ink:#17161f;--text:#2f2e38;--mute:#6c6a76;--hl:#eeecfd;
@@ -1488,6 +1488,34 @@ button.tr-it{cursor:pointer}button.tr-it:hover{border-color:var(--accent)}
   .daybar .mb-people{order:5;flex:1 1 100%;display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
   .daybar .mb-p{white-space:nowrap;flex:0 0 auto}
   .daybar .mb-acts{margin-left:auto}
+}
+/* ---------- page tabs, Notes page and the phone tab bar ---------- */
+.vtabs{display:flex;gap:6px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vtabs::-webkit-scrollbar{display:none}
+.vtabs button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font:inherit;font-size:13.5px;color:var(--text);cursor:pointer;white-space:nowrap}
+.vtabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:600}
+.vt-n{font-size:11px;opacity:.8}.vt-n.hot{color:var(--danger);opacity:1;font-weight:700}.vtabs button.on .vt-n{color:inherit}
+.ntiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:0 0 26px}
+.ntile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:var(--r,10px);padding:14px;font:inherit;color:var(--text);cursor:pointer}
+.ntile .ni{color:var(--accent);margin-bottom:4px}
+.ntile b{font-size:15px;color:var(--ink)}.ntile small{color:var(--mute);font-size:12.5px}
+.ntile.hot{border-color:var(--accent);background:var(--hl)}
+.ntile:hover{border-color:var(--accent)}
+.tabbar{display:none}
+@media (max-width:760px){
+  .ntiles{grid-template-columns:1fr 1fr}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--card,var(--bg));border-top:1px solid var(--line);padding:4px 4px calc(env(safe-area-inset-bottom) + 4px);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+  .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px 0 4px;font:inherit;font-size:11px;color:var(--mute);cursor:pointer;min-height:50px}
+  .tabbar button .ni{display:block;width:22px;height:22px;opacity:1}
+  .tabbar button.on{color:var(--accent);font-weight:700}
+  .tabbar .tb-n{position:absolute;top:3px;left:calc(50% + 6px);font-style:normal;font-size:10px;line-height:16px;min-width:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700}
+  .tabbar .tb-n.dot{min-width:8px;height:8px;padding:0;top:6px}
+  body.m-nav .tabbar{z-index:60}
+  body:has(textarea:focus,input[type=text]:focus,input:not([type]):focus,[contenteditable]:focus) .tabbar{display:none} /* out of the way while typing */
+  .page,.page.wide{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}
+  .toast{bottom:calc(env(safe-area-inset-bottom) + 72px)!important}
+  .fx-pill{bottom:calc(env(safe-area-inset-bottom) + 72px);left:12px}
+  .side .side-foot{padding-bottom:8px}
 }
 </style>
 </head>
@@ -3733,7 +3761,7 @@ function captureDialog() {
 function renderShell() {
   setTimeout(applyUI, 0);
   $('#app').innerHTML = `<div class="shell">
-    <header class="mbar"><button data-act="m-menu" aria-label="Menu">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><span class="mb-t"><span class="mark" aria-hidden="true"></span><span>${esc(APP_NAME)}</span></span><button data-act="palette" aria-label="Find or create">${ICON.search}</button><button class="mb-cap" data-act="capture" aria-label="Quick capture">${ICON.plus}</button></header>
+    <header class="mbar"><button data-act="m-menu" aria-label="Menu">${svg('<path d="M4 7h16M4 12h16M4 17h16"/>')}</button><span class="mb-t"><span class="mark" aria-hidden="true"></span><span class="mb-name">${esc(APP_NAME)}</span></span><button data-act="palette" aria-label="Find or create">${ICON.search}</button><button class="mb-cap" data-act="capture" aria-label="Quick capture">${ICON.plus}</button></header>
     <aside class="side">
       <div class="brand"><span class="bt"><span class="mark" aria-hidden="true"></span><span class="bn">${esc(APP_NAME)}</span></span><button class="icon-btn rail-t" data-act="side-toggle" title="Collapse the side menu (Ctrl \\)" aria-label="Collapse the side menu">«</button></div>
       <button class="btn primary wide cap" data-act="capture" title="Quick capture (Alt N)">${ICON.plus}<span class="bl">Quick capture</span></button>
@@ -3743,7 +3771,7 @@ function renderShell() {
       <div class="rz-side" data-rz="side" title="Drag to resize. Double-click to reset." aria-hidden="true"></div>
     </aside>
 
-    <main id="main" tabindex="-1" aria-live="polite" aria-busy="false"></main></div><a class="skip" href="#main" data-act="skip-main">Skip to the page</a>`;
+    <main id="main" tabindex="-1" aria-live="polite" aria-busy="false"></main><div class="tabbar" id="tabbar" role="navigation" aria-label="Main pages"></div></div><a class="skip" href="#main" data-act="skip-main">Skip to the page</a>`;
 }
 const svg = d => `<svg class="ni" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
@@ -3770,7 +3798,7 @@ const ICON = {
   plan: svg('<path d="M4 6h10M4 12h7M4 18h9"/><path d="m15 16 2 2 4-4"/>'),
   review: svg('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/>'),
   month: svg('<path d="M5 20V11M12 20V4M19 20v-6"/>'),
-  auto: svg('<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>'),
+  auto: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   bin: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   search2: '',
@@ -3829,8 +3857,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.07-anywhere';
+const APP_VERSION = '2026.12.08-tidy';
 const CHANGES = [
+  { v: '2026.12.08-tidy', title: 'A tidier Notebook', items: [
+    'On your phone, a bar along the bottom takes you to Today, Tasks, Notes and Training in one tap. More opens the full menu, and the top bar shows which page you’re on.',
+    'A shorter side menu. Related pages now share one entry, with tabs at the top: Week and Plan the week, Weekly and Monthly reviews, Journal and Events, Projects and the timeline, Training and Work and leave, Settings and the Bin.',
+    'A new Notes page brings together your Inbox, projects, areas, resources, people, goals, journal and archive, with the notes you opened last.',
+    'Focus starts from Today, Search from the search button, and Graph sits beside Search.'
+  ] },
   { v: '2026.12.07-anywhere', title: 'Notebook on your phone', items: [
     'Keep your notes in a private GitHub repository and open them on any device. Changes made with no signal upload when you’re back online.',
     'A phone layout: top bar with search and quick capture, a slide-in menu, and pop-ups that slide up from the bottom.',
@@ -3875,7 +3909,7 @@ function whatsNew(force) {
   $('#wn-tour', m).onclick = () => { closeModal(); startTour(); };
 }
 const TOUR = [
-  { sel: '#nav', title: 'The side menu', text: 'Your day, your projects and areas, and your journal and reviews are grouped here. Click a heading to fold a section away. Press Ctrl \\ to shrink the menu to icons.' },
+  { sel: '#nav', title: 'The side menu', text: 'Your day, training and work, your notes, and your journal and reviews. Related pages share one entry, with tabs at the top of the page. On a phone, the bar at the bottom has Today, Tasks, Notes and Training, and More opens this menu.' },
   { sel: '.hero', title: 'Your day at a glance', text: 'How the day is going, what’s next in your calendar, and a focus session that ends just before it.' },
   { sel: '.achips', title: 'Attention chips', text: 'These only appear when something needs you: Inbox items, overdue actions, stalled projects or a review that’s due.' },
   { sel: '[data-tsec="focus2"]', title: 'Focus and capture', text: 'Capture anything in the box. Choose Add to focus for today’s list, or send it to the Inbox, the log or someone’s talking points.' },
@@ -3913,44 +3947,95 @@ function renderNav() {
   const nav = $('#nav'); if (!nav) return;
   const today = ymd(), due = openTasks().filter(t => t.due && t.due <= today).length;
   const v = S.view || {}; const on = (name, cat) => v.name === name && (cat === undefined || v.cat === cat) ? ' class="on"' : '';
+  const famOn = f => familyOf(v) === f ? ' class="on"' : '';
   const count = c => notesIn(c).length;
   const inbox = count('inbox');
   nav.innerHTML = `
     ${(S.cfg.pinned || []).filter(p => S.notes.has(p)).length ? `<div class="nav-h">Pinned</div>${(S.cfg.pinned || []).filter(p => S.notes.has(p)).map(p => `<button class="pin${S.cur === p ? ' on' : ''}" data-act="open" data-path="${esc(p)}" title="${esc(p)}"><span>${esc(S.notes.get(p).name)}</span></button>`).join('')}<div class="sep"></div>` : ''}
-${navGroup('day', 'My day', `<button data-act="nav" data-view="today"${on('today')}><span>Today</span></button>
-<button data-act="nav" data-view="week"${on('week')}><span>Week</span></button>
-<button data-act="nav" data-view="shifts"${on('shifts')}><span>Work and leave</span></button>
-<button data-act="nav" data-view="training"${on('training')}><span>Training</span>${(() => { const r = raceInfo(); return r && r.days >= 0 && r.days <= 140 ? `<span class="n">${r.weeks}w</span>` : ''; })()}</button>
-<button data-act="focus-start"><span>Focus</span>${S.focus && !S.focus.finished ? `<span class="n hot">on</span>` : ''}</button>
-<button data-act="nav" data-view="search"${v.name === 'search' && !v.list ? ' class="on"' : ''}><span>Search</span></button>
-<button data-act="nav" data-view="graph"${on('graph')}><span>Graph</span></button>
+${navGroup('day', 'My day', `<button data-act="nav" data-view="today"${on('today')}><span>Today</span>${S.focus && !S.focus.finished ? `<span class="n hot">focus</span>` : ''}</button>
+<button data-act="nav" data-view="week"${famOn('week')}><span>Week</span>${planDue() ? '<span class="n hot">plan</span>' : ''}</button>
 <button data-act="nav" data-view="tasks"${v.name === 'tasks' && !v.list ? ' class="on"' : ''}><span>Tasks</span><span class="n${due ? ' hot' : ''}">${due || openTasks().length || ''}</span></button>
 <button data-act="nav" data-view="list" data-cat="inbox"${on('list', 'inbox')}><span>Inbox</span><span class="n${inbox ? ' hot' : ''}">${inbox || ''}</span></button>`)}
+    ${navGroup('body', 'Training and work', `<button data-act="nav" data-view="training"${on('training')}><span>Training</span>${(() => { const r = raceInfo(); return r && r.days >= 0 && r.days <= 140 ? `<span class="n">${r.weeks}w</span>` : ''; })()}</button>
+<button data-act="nav" data-view="shifts"${on('shifts')}><span>Work and leave</span></button>`)}
     ${SL().length ? navGroup('lists', 'Lists', SL().map(l => { const ts = l.kind === 'tasks' ? slTasks(l) : null, late = ts && ts.some(t => t.due && t.due < today);
       return `<button data-act="slist" data-kind="${l.kind}" data-id="${esc(l.id)}"${v.list === l.id ? ' class="on"' : ''}><span>${esc(l.name)}</span>${ts ? `<span class="n${late ? ' hot' : ''}">${ts.length || ''}</span>` : ''}</button>`; }).join('')) : ''}
-    ${navGroup('para', 'PARA', `<button data-act="nav" data-view="goals"${on('goals')}><span>Goals</span><span class="n">${notesIn('goals').filter(g => (g.fm.status || 'active') === 'active').length || ''}</span></button>${['projects', 'areas', 'resources', 'people', 'archive'].map(c => `<button data-act="nav" data-view="list" data-cat="${c}"${on('list', c)}><span>${CAT_LABEL[c]}</span><span class="n">${(c === 'projects' ? activeProjects().length + S.dirs.filter(d => folderOf(d) === F().projects && !S.notes.has(`${d}/${d.split('/').pop()}.md`)).length : count(c)) || ''}</span></button>`).join('')}`)}
-    ${navGroup('logs', 'Journal and reviews', `<button data-act="nav" data-view="list" data-cat="daily"${on('list', 'daily')}><span>Journal</span></button>
-<button data-act="nav" data-view="list" data-cat="meetings"${on('list', 'meetings')}><span>Events</span></button>
-<button data-act="nav" data-view="timeline"${on('timeline')}><span>Project timeline</span></button>
-<button data-act="nav" data-view="plan"${on('plan')}><span>Plan the week</span>${planDue() ? '<span class="n hot">plan</span>' : ''}</button>
-<button data-act="nav" data-view="review"${on('review')}><span>Weekly review</span>${daysSinceReview() != null && daysSinceReview() > 7 ? '<span class="n hot">due</span>' : ''}</button>
-<button data-act="nav" data-view="month"${on('month')}><span>Monthly review</span></button>`)}
-    <div class="nav-bottom"><button data-act="nav" data-view="auto"${on('auto')}><span>Settings</span></button>
-<button data-act="nav" data-view="bin"${on('bin')}><span>Bin</span><span class="n">${S.bin.length || ''}</span></button></div>`;
+    ${navGroup('para', 'Notes', `${['projects', 'areas', 'resources', 'people'].map(c => `<button data-act="nav" data-view="list" data-cat="${c}"${c === 'projects' ? famOn('projects') : on('list', c)}><span>${CAT_LABEL[c]}</span><span class="n">${(c === 'projects' ? activeProjects().length + S.dirs.filter(d => folderOf(d) === F().projects && !S.notes.has(`${d}/${d.split('/').pop()}.md`)).length : count(c)) || ''}</span></button>`).join('')}
+<button data-act="nav" data-view="goals"${on('goals')}><span>Goals</span><span class="n">${notesIn('goals').filter(g => (g.fm.status || 'active') === 'active').length || ''}</span></button>
+<button data-act="nav" data-view="list" data-cat="archive"${on('list', 'archive')}><span>Archive</span></button>`)}
+    ${navGroup('logs', 'Journal and reviews', `<button data-act="nav" data-view="list" data-cat="daily"${famOn('journal')}><span>Journal</span></button>
+<button data-act="nav" data-view="review"${famOn('reviews')}><span>Reviews</span>${daysSinceReview() != null && daysSinceReview() > 7 ? '<span class="n hot">due</span>' : ''}</button>`)}
+    <div class="nav-bottom"><button data-act="nav" data-view="auto"${famOn('settings')}><span>Settings</span></button></div>`;
+  renderMobileChrome();
   decorateNav(); a11yPass($('#nav'));
   const gh = S.store.kind === 'github', waiting = gh ? S.store.pendingCount() : 0;
   $('#foot').innerHTML = `<span>${S.store.kind === 'disk' ? 'Folder: ' : gh ? 'GitHub: ' : ''}${esc(S.store.name)}${gh && (S.store.offline || waiting) ? ` <b class="gh-off">${S.store.offline ? 'offline' : ''}${S.store.offline && waiting ? ', ' : ''}${waiting ? `${waiting} to upload` : ''}</b>` : ''}</span><span>${plural(visible().length, 'note')}, updated ${ago(S.lastScan)}</span>
     ${S.cfg.icsUrl ? `<button data-act="sync"${S.syncing ? ' disabled' : ''}>${syncLabel()}</button>` : ''}<button data-act="refresh">${gh ? 'Refresh' : 'Refresh from folder'}</button><button data-act="help">Keyboard shortcuts (?)</button><button data-act="switch">${gh ? 'Change storage' : 'Change folder'}</button>`;
 }
+// related pages share one menu entry; tabs at the top of each page switch between them
+const FAMILIES = {
+  week: [['Week', { name: 'week' }], ['Plan the week', { name: 'plan' }], ['Time spent', { name: 'time' }]],
+  reviews: [['Weekly', { name: 'review' }], ['Monthly', { name: 'month' }]],
+  journal: [['Journal', { name: 'list', cat: 'daily' }], ['Events', { name: 'list', cat: 'meetings' }]],
+  projects: [['Projects', { name: 'list', cat: 'projects' }], ['Timeline', { name: 'timeline' }]],
+  body: [['Training', { name: 'training' }], ['Work and leave', { name: 'shifts' }]],
+  find: [['Search', { name: 'search' }], ['Graph', { name: 'graph' }], ['Decisions', { name: 'decisions' }]],
+  settings: [['Settings', { name: 'auto' }], ['Bin', { name: 'bin' }]]
+};
+function familyOf(v) {
+  if (!v || !v.name || v.list) return null;
+  for (const [k, pages] of Object.entries(FAMILIES)) if (pages.some(([, p]) => p.name === v.name && (p.cat === undefined || p.cat === v.cat) && !(v.name === 'list' && v.sub))) return k;
+  return null;
+}
+function familyTabs(v) {
+  const f = familyOf(v); if (!f) return '';
+  return `<div class="vtabs" role="tablist" aria-label="Pages">${FAMILIES[f].map(([l, p]) => { const here = p.name === v.name && (p.cat === undefined || p.cat === v.cat);
+    const n = p.name === 'bin' && S.bin.length ? ` <span class="vt-n">${S.bin.length}</span>` : p.name === 'plan' && planDue() ? ' <span class="vt-n hot">due</span>' : '';
+    return `<button role="tab" aria-selected="${here}" data-act="nav" data-view="${p.name}"${p.cat ? ` data-cat="${p.cat}"` : ''}${here ? ' class="on"' : ''}>${l}${n}</button>`; }).join('')}</div>`;
+}
+// phone: the page name in the top bar, and a tab bar along the bottom for the pages used every day
+const TAB_OF = v => !v ? '' : v.name === 'today' ? 'today' : v.name === 'tasks' && !v.list ? 'tasks' : v.name === 'notes' || v.name === 'goals' || v.name === 'note' || (v.name === 'list' && v.cat !== 'daily' && v.cat !== 'meetings') || v.name === 'timeline' ? 'notes' : familyOf(v) === 'body' ? 'training' : '';
+function pageTitle(v) {
+  if (!v) return APP_NAME;
+  if (v.name === 'note') { const n = S.notes.get(v.path); return n ? n.name : APP_NAME; }
+  if (v.name === 'list') return v.sub ? v.sub.split('/').pop() : CAT_LABEL[v.cat] || APP_NAME;
+  if (v.list && typeof slGet === 'function' && slGet(v.list)) return slGet(v.list).name;
+  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
+}
+function renderMobileChrome() {
+  const t = $('.mbar .mb-name'); if (t) t.textContent = pageTitle(S.view);
+  const bar = $('#tabbar'); if (!bar) return;
+  const cur = TAB_OF(S.view), today = ymd(), due = openTasks().filter(x => x.due && x.due <= today).length, inbox = notesIn('inbox').length;
+  const tab = (k, label, icon, attrs, badge = '') => `<button ${attrs}${cur === k ? ' class="on" aria-current="page"' : ''}>${icon}<span>${label}</span>${badge}</button>`;
+  bar.innerHTML = tab('today', 'Today', ICON.today, 'data-act="nav" data-view="today"')
+    + tab('tasks', 'Tasks', ICON.tasks, 'data-act="nav" data-view="tasks"', due ? `<i class="tb-n">${due}</i>` : '')
+    + tab('notes', 'Notes', ICON.projects, 'data-act="nav" data-view="notes"', inbox ? `<i class="tb-n">${inbox}</i>` : '')
+    + tab('training', 'Training', ICON.training, 'data-act="nav" data-view="training"')
+    + tab('more', 'More', svg('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'), 'data-act="m-menu"', planDue() || (daysSinceReview() != null && daysSinceReview() > 7) ? '<i class="tb-n dot"></i>' : '');
+}
+// Notes: one place for the inbox, PARA folders and the journal, with what you touched last
+function viewNotes() {
+  const count = c => notesIn(c).length, inbox = count('inbox');
+  const projN = activeProjects().length, goalsN = notesIn('goals').filter(g => (g.fm.status || 'active') === 'active').length;
+  const tiles = [['inbox', 'Inbox', inbox ? `${inbox} to sort` : 'Clear', { name: 'list', cat: 'inbox' }], ['projects', 'Projects', `${projN} active`, { name: 'list', cat: 'projects' }], ['areas', 'Areas', plural(count('areas'), 'note'), { name: 'list', cat: 'areas' }],
+    ['resources', 'Resources', plural(count('resources'), 'note'), { name: 'list', cat: 'resources' }], ['people', 'People', count('people') === 1 ? '1 person' : `${count('people')} people`, { name: 'list', cat: 'people' }], ['goals', 'Goals', `${goalsN} active`, { name: 'goals' }],
+    ['daily', 'Journal', 'Days and events', { name: 'list', cat: 'daily' }], ['archive', 'Archive', plural(count('archive'), 'note'), { name: 'list', cat: 'archive' }]];
+  const recent = visible().filter(n => n.cat !== 'system').sort((a, b) => ((UI.lastOpened || {})[b.path] || b.mtime) - ((UI.lastOpened || {})[a.path] || a.mtime)).slice(0, 8);
+  return `<div class="page"><header class="page-head"><div><h1 class="sans">Notes</h1><p class="sub">${plural(visible().length, 'note')}. Projects, areas, resources and people, plus your journal.</p></div>
+    <div class="row"><button class="btn" data-act="palette">${ICON.search} Find</button><button class="btn primary" data-act="capture">${ICON.plus} New</button></div></header>
+    <div class="ntiles">${tiles.map(([k, l, m, p]) => `<button class="ntile${k === 'inbox' && inbox ? ' hot' : ''}" data-act="nav" data-view="${p.name}"${p.cat ? ` data-cat="${p.cat}"` : ''}>${ICON[k] || ICON.daily}<b>${l}</b><small>${esc(m)}</small></button>`).join('')}</div>
+    ${recent.length ? `<div class="block"><h2 class="sec">Recently opened</h2>${recent.map(n => noteItem(n, esc(CAT_LABEL[n.cat] || ''))).join('')}</div>` : ''}</div>`;
+}
 function renderMain() {
   memoClear(); if (S.view && S.view.name === 'plan' && $('.pl-oc-t')) planDraftNow();
   const main = $('#main'); if (!main) return;
   const v = S.view;
-  const html = v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
+  const html = familyTabs(v) + (v.name === 'notes' ? viewNotes() : '') + (v.name === 'today' ? viewToday() : v.name === 'tasks' ? viewTasks() : v.name === 'list' ? viewList(v.cat, v.sub || '') : v.name === 'plan' ? viewPlan(v.off) : v.name === 'timeline' ? viewTimeline() : v.name === 'time' ? viewTime(v.off || 0) : v.name === 'goals' ? viewGoals() : v.name === 'training' ? viewTraining() : v.name === 'shifts' ? viewShifts() : v.name === 'graph' ? viewGraph(v) : v.name === 'review' ? viewReview()
     : v.name === 'week' ? viewWeek(v.off || 0) : v.name === 'month' ? viewMonth(v.off || 0) : v.name === 'decisions' ? viewDecisions() : v.name === 'bin' ? viewBin()
-    : v.name === 'auto' ? viewAuto() : v.name === 'search' ? viewSearch(v.q) : v.name === 'note' ? viewNote() : '';
+    : v.name === 'auto' ? viewAuto() : v.name === 'search' ? viewSearch(v.q) : v.name === 'note' ? viewNote() : '');
   const key = JSON.stringify(v), same = key === S.renderedKey, keep = same ? main.scrollTop : 0;
   main.innerHTML = html;
+  const vt = main.querySelector(':scope>.vtabs'), pg = vt && vt.nextElementSibling; if (vt && pg) pg.prepend(vt);
   if (!same && main.firstElementChild) main.firstElementChild.classList.add('enter');
   decorateFolds(main); applyUI(); a11yPass(main);
   if (v.name === 'auto') { settingsTabs(main); readUIFile().then(f => { const el = $('#ui-file-info'); if (el) el.textContent = f && f.savedAt ? `Last saved ${ago(Date.parse(f.savedAt))}${f.device === UI.deviceId ? ' from this computer' : ' from another computer'}.` : 'Nothing saved yet.'; }); }
@@ -3959,6 +4044,7 @@ function renderMain() {
   if (v.name === 'week') requestAnimationFrame(() => $$('.wk-task .wk-txt', main).forEach(t => { if (t.scrollHeight > t.clientHeight + 2) { const b = document.createElement('button'); b.className = 'wk-more'; b.dataset.act = 'wk-more'; b.textContent = 'More'; t.closest('.wk-body').appendChild(b); } }));
   if (v.name === 'note') mountNote();
   if (v.name !== 'note') main.scrollTop = keep;
+  if (!same && window.scrollY) window.scrollTo(0, 0); // on a phone the whole page scrolls, so a new page starts at the top
   S.renderedKey = key;
 }
 // which view a note opens in: Edit when you are about to type, Read when you are looking something up
@@ -8397,7 +8483,7 @@ async function detectFolders() {
   let dirs = []; try { dirs = await S.store.dirs(); } catch { }
   const D = DEFAULT_CFG.folders;
   const pick = (re, def) => dirs.filter(d => re.test(d.split('/').pop())).sort((a, b) => a.split('/').length - b.split('/').length || a.length - b.length)[0] || def;
-  return { inbox: pick(/inbox/i, D.inbox), projects: pick(/project/i, D.projects), areas: pick(/\barea/i, D.areas), resources: pick(/resource/i, D.resources), people: pick(/^people$|contacts/i, pick(/resource/i, D.resources) + '/People'), archive: pick(/archiv/i, D.archive), daily: pick(/daily|journal/i, D.daily), meetings: pick(/meeting|event/i, D.meetings), tasks: D.tasks };
+  return { inbox: pick(/inbox/i, D.inbox), projects: pick(/project/i, D.projects), areas: pick(/\barea/i, D.areas), resources: pick(/resource/i, D.resources), people: pick(/^people$|contacts/i, pick(/resource/i, D.resources) + '/People'), goals: pick(/^goals?$/i, pick(/resource/i, D.resources) + '/Goals'), archive: pick(/archiv/i, D.archive), daily: pick(/daily|journal/i, D.daily), meetings: pick(/meeting|event/i, D.meetings), tasks: D.tasks };
 }
 async function renderSetup() {
   S.cfg.folders = await detectFolders();
