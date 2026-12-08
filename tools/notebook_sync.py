@@ -11,6 +11,9 @@ input.json (each key optional):
                    "streams": get_activity_streams (time, distance, heart_rate, altitude) ],
     "liftosaur": [ {"id": ..., "text": "..."} records from Liftosaur get_history ],
     "meals":     [ entries from Calories Club list_entries ],
+    "meals_since": "YYYY-MM-DD"  first day the meals list fully covers: those days are rebuilt,
+                   so a meal deleted in Calories Club goes from the Notebook too,
+    "nutrition_targets": { the "targets" object from Calories Club get_day_summary },
     "weights":   [ {"date": "YYYY-MM-DD", "kg": 88.4} ],
     "hr_zones":  [ the heart_rate_zones list from Strava get_athlete_zones ],
     "best_efforts": [ the "efforts" list from Strava get_athlete_best_efforts ]
@@ -21,6 +24,8 @@ What it writes, in Journal/YYYY-MM/YYYY-MM-DD.md:
       - run: 7.2 km · 53:59 · HR 162 · Lunch run
       - gym: 24 min · Thu — Lower + Core (Light)
   - kcal and protein (daily totals from Calories Club) and weight in the front matter
+  - every meal with its calories and macros in _system/nutrition.json, which the app's
+    Training > Nutrition tab reads (with Calories Club's daily targets)
   - a "synced:" front matter list of the items already added, so a run is never added twice
     and a line you delete stays deleted
   - the time of each change in _system/mtimes.json, so "recently edited" stays right in the app
@@ -136,6 +141,73 @@ def liftosaur_items(recs):
         parts.append(note)
         out.append((day, f"liftosaur:{r.get('id') if isinstance(r, dict) else day}", "gym", f"- gym: {' · '.join(parts)}"))
     return out
+
+
+def local_hm(iso):
+    s = str(iso).strip().replace(" +", "+").replace(" -", "-")
+    s = re.sub(r"^(\d{4}-\d\d-\d\d) (\d)", r"\1T\2", s).replace("Z", "+00:00")
+    try:
+        d = datetime.fromisoformat(s)
+    except ValueError:
+        return ""
+    if d.tzinfo is not None:
+        d = d.astimezone(TZ)
+    return d.strftime("%H:%M")
+
+
+def num(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return 0
+    return int(f) if f == int(f) else round(f, 1)
+
+
+NUTRITION = "_system/nutrition.json"
+
+
+def update_nutrition(root, data, dry):
+    """Meals with their macros, one list per day, in _system/nutrition.json."""
+    path = os.path.join(root, NUTRITION)
+    try:
+        with open(path, encoding="utf-8") as f:
+            cur = json.load(f)
+    except Exception:
+        cur = {}
+    before = json.dumps(cur, sort_keys=True)
+    days = cur.setdefault("days", {})
+    t = data.get("nutrition_targets") or {}
+    if any(t.get(k) for k in ("calories", "protein", "fat", "carbs")):
+        cur["targets"] = {"kcal": num(t.get("calories")), "protein": num(t.get("protein")), "fat": num(t.get("fat")), "carbs": num(t.get("carbs")), "source": "Calories Club"}
+    entries = [e for e in data.get("meals") or [] if e.get("template_id") in (None, "calorie-tracker") and e.get("event_datetime")]
+    since = str(data.get("meals_since") or "")[:10]
+    if since and "meals" in data:
+        for d in [d for d in days if d >= since]:
+            days.pop(d)
+    for e in entries:
+        x = e.get("extracted_data") or {}
+        day = local_day(e["event_datetime"])
+        meal = {"id": str(e.get("id") or ""), "time": local_hm(e["event_datetime"]), "type": str(x.get("meal_type") or ""),
+                "title": str(e.get("title") or x.get("food_item") or "Meal").strip(), "kcal": num(x.get("calories")),
+                "protein": num(x.get("protein")), "fat": num(x.get("fat")), "carbs": num(x.get("carbs"))}
+        if x.get("portion_size"):
+            meal["portion"] = str(x["portion_size"])
+        if x.get("food_item") and x.get("food_item") != meal["title"]:
+            meal["food"] = str(x["food_item"])
+        dd = days.setdefault(day, {"meals": []})
+        dd["meals"] = [m for m in dd["meals"] if not meal["id"] or m.get("id") != meal["id"]] + [meal]
+    for d, dd in days.items():
+        dd["meals"].sort(key=lambda m: (m.get("time") or "", m.get("title") or ""))
+        for k in ("kcal", "protein", "fat", "carbs"):
+            dd[k] = num(sum(float(m.get(k) or 0) for m in dd["meals"]))
+    cur["days"] = dict(sorted((d, v) for d, v in days.items() if v.get("meals")))
+    if json.dumps(cur, sort_keys=True) == before:
+        return False
+    if not dry:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(cur, indent=1, ensure_ascii=False) + "\n")
+    return True
 
 
 def meal_totals(entries):
@@ -497,6 +569,17 @@ def main():
         except Exception:
             idx = {}
         idx[DATA] = int(datetime.now(timezone.utc).timestamp() * 1000)
+        with open(idx_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(dict(sorted(idx.items())), indent=1, ensure_ascii=False) + "\n")
+    report["nutrition_updated"] = update_nutrition(root, data, dry)
+    if report["nutrition_updated"] and not dry:
+        idx_path = os.path.join(root, "_system", "mtimes.json")
+        try:
+            with open(idx_path, encoding="utf-8") as f:
+                idx = json.load(f)
+        except Exception:
+            idx = {}
+        idx[NUTRITION] = int(datetime.now(timezone.utc).timestamp() * 1000)
         with open(idx_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(dict(sorted(idx.items())), indent=1, ensure_ascii=False) + "\n")
     report["meals"] = {d: meals[d] for d in sorted(meals)}

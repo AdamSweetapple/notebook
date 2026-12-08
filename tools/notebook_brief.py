@@ -177,6 +177,30 @@ def countdown(cfg, today):
     return f"{name} in {n} day{'s' if n != 1 else ''}." if n else f"{name} is today!"
 
 
+def food_line(root, cfg, day):
+    """'Food: 1,820 of 2,507 kcal, protein 195/126 g.' from _system/nutrition.json (Calories Club meals)"""
+    try:
+        nu = json.load(open(os.path.join(root, "_system", "nutrition.json"), encoding="utf-8"))
+    except Exception:
+        return ""
+    d = (nu.get("days") or {}).get(day)
+    if not d or not d.get("meals"):
+        return "Food: nothing logged in Calories Club today."
+    tr, cc = cfg.get("training") or {}, nu.get("targets") or {}
+    def tgt(k):
+        try:
+            v = float(tr.get(k) or 0)
+        except ValueError:
+            v = 0
+        return v or float(cc.get(k) or 0)
+    kt, pt = tgt("kcal"), tgt("protein")
+    k, p = round(float(d.get("kcal") or 0)), round(float(d.get("protein") or 0))
+    line = f"Food: {k:,}" + (f" of {round(kt):,} kcal" if kt else " kcal") + f", protein {p}" + (f"/{round(pt)} g" if pt else " g")
+    if pt and p < pt:
+        line += f" ({round(pt - p)} g short)"
+    return line + "."
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) < 2:
@@ -257,6 +281,9 @@ def main():
             out.append("Not logged yet: " + ", ".join(x["text"] for x in planned) + ". Log it, or move it in Training.")
         elif sess_done:
             out.append("Training done: " + "; ".join(re.sub(r"^\s*[-*+]\s+", "", l).strip() for l in sess_done[:2]) + ".")
+        fl = food_line(root, cfg, tk)
+        if fl:
+            out.append(fl)
         hl = habits_left(cfg, notes, folders, today)
         if hl:
             out.append("Habits left: " + ", ".join(hl) + ".")
