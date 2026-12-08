@@ -3525,8 +3525,18 @@ async function fetchIcs(quiet = false) {
   const url = String(S.cfg.icsUrl || '').trim().replace(/^webcal:\/\//i, 'https://');
   if (!url) { if (!quiet) toast('Add a calendar link in Settings first, or import an .ics file there.', { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } }); return false; }
   let text = '';
-  try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); text = await r.text(); }
-  catch { if (!quiet) toast('Couldn’t fetch your calendar link from here: the calendar service doesn’t let web pages read it directly. Use a relay link (for Proton, through n8n), or export an .ics file and use Import in Settings.', { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } }); return false; }
+  try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } text = await r.text(); }
+  catch (e) {
+    const n8n = /n8n|\/webhook(-test)?\//i.test(url);
+    const why = e && e.status === 404 ? `the link answered “not found”${n8n ? '. In n8n, check the workflow is switched on (Active) and that you copied the Production URL, not the Test one' : ''}`
+      : e && e.status >= 500 ? `the link answered with an error (${e.status})${n8n ? '. n8n couldn’t get the calendar from Proton: check the link in the “Fetch from Proton” step is a Full view share link, and look at the failed run under Executions' : ''}`
+      : e && e.status ? `the link answered ${e.status}`
+      : location.protocol === 'https:' && /^http:/i.test(url) ? 'it’s an http:// link and this page is https://, so the browser won’t load it. Use the https address for your n8n'
+      : /^https?:\/\/(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url) ? 'it points at a home network address, which only works on that network and is usually blocked from a website'
+      : `the browser wasn’t allowed to read the reply${n8n ? '. The relay must send the header Access-Control-Allow-Origin: *' : '. Use a relay link (for Proton, through n8n), or export an .ics file and use Import'}`;
+    if (!quiet) toast(`Couldn’t fetch your calendar: ${why}.`, { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } });
+    S.calFetchError = why; return false;
+  }
   if (!/BEGIN:VCALENDAR/i.test(text)) { if (!quiet) toast('That link didn’t return a calendar (.ics) file.'); return false; }
   // only save when something changed (ignoring the timestamps calendar services stamp on every download), so GitHub isn't sent a copy each refresh
   const same = s => String(s || '').replace(/\r/g, '').replace(/^(DTSTAMP|LAST-MODIFIED|X-WR-[A-Z-]+|X-PUBLISHED-TTL|REFRESH-INTERVAL)[;:].*\n?/gim, '');
