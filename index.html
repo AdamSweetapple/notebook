@@ -3526,9 +3526,13 @@ async function fetchIcs(quiet = false) {
   if (!url) { if (!quiet) toast('Add a calendar link in Settings first, or import an .ics file there.', { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } }); return false; }
   let text = '';
   try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); text = await r.text(); }
-  catch { if (!quiet) toast('Couldn’t fetch your calendar link from here: the calendar service may not allow it. Export an .ics file and use Import in Settings instead.', { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } }); return false; }
+  catch { if (!quiet) toast('Couldn’t fetch your calendar link from here: the calendar service doesn’t let web pages read it directly. Use a relay link (for Proton, through n8n), or export an .ics file and use Import in Settings.', { label: 'Open Settings', fn: () => { UI.setTab = 'auto'; saveUI(); go({ name: 'auto' }); } }); return false; }
   if (!/BEGIN:VCALENDAR/i.test(text)) { if (!quiet) toast('That link didn’t return a calendar (.ics) file.'); return false; }
-  await S.store.write(SYS + '/calendar.ics', text); await loadCalendar();
+  // only save when something changed (ignoring the timestamps calendar services stamp on every download), so GitHub isn't sent a copy each refresh
+  const same = s => String(s || '').replace(/\r/g, '').replace(/^(DTSTAMP|LAST-MODIFIED|X-WR-[A-Z-]+|X-PUBLISHED-TTL|REFRESH-INTERVAL)[;:].*\n?/gim, '');
+  let old = null; try { old = await S.store.readMeta(SYS + '/calendar.ics'); } catch { }
+  if (!old || same(old.text) !== same(text)) await S.store.write(SYS + '/calendar.ics', text);
+  await loadCalendar();
   return true;
 }
 async function syncNow() {
