@@ -2521,7 +2521,7 @@ async function loadCfg() {
   const r = await S.store.readMeta(SYS + '/notes-config.json');
   if (r) { try { const j = JSON.parse(r.text); S.cfg = { ...S.cfg, ...j, folders: { ...S.cfg.folders, ...(j.folders || {}) } }; if (!(j.folders && j.folders.people)) S.cfg.folders.people = S.cfg.folders.resources + '/People'; if (!(j.folders && j.folders.goals)) S.cfg.folders.goals = S.cfg.folders.resources + '/Goals'; } catch { } }
 }
-const saveCfg = () => S.store.write(SYS + '/notes-config.json', JSON.stringify(S.cfg, null, 2));
+const saveCfg = () => { if (typeof scheduleStats === 'function') scheduleStats(); return S.store.write(SYS + '/notes-config.json', JSON.stringify(S.cfg, null, 2)); };
 async function loadVault() {
   const files = await S.store.list();
   S.notes.clear();
@@ -4048,8 +4048,13 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-review';
+const APP_VERSION = '2026.12.08-feed';
 const CHANGES = [
+  { v: '2026.12.08-feed', title: 'Your shifts and training in Proton', items: [
+    'With your notes on GitHub, Notebook keeps a calendar file of your shifts, leave, planned training sessions and race day, from two weeks back to three months ahead.',
+    'Proton Calendar can subscribe to it through your n8n, so your shifts and sessions sit next to everything else. It’s view-only there: change them in Notebook.',
+    'Turn it off, update it or download a copy under Settings, Calendar and capture.'
+  ] },
   { v: '2026.12.08-review', title: 'A weekly review that fills itself in', items: [
     'The Reflect step now shows your week: every run and gym session, a line from each day’s journal, and what you were grateful for.',
     'Wins and What got in the way start filled in from your week: distance and long run, easy heart rate time, outcomes and habits you hit, and sessions you missed. Edit or delete anything.',
@@ -6984,7 +6989,46 @@ function todayStats() {
     protein: Math.round(+((d && d.fm.protein) || 0)), kcal: Math.round(+((d && d.fm.kcal) || 0)) };
 }
 let statsT = null, statsLast = '';
-function scheduleStats() { if (!S.store || S.store.kind !== 'github' || !S.cfg.setupDone) return; clearTimeout(statsT); statsT = setTimeout(() => writeStats().catch(() => { }), 6000); }
+function scheduleStats() { if (!S.store || S.store.kind !== 'github' || !S.cfg.setupDone) return; clearTimeout(statsT); statsT = setTimeout(() => { writeStats().catch(() => { }); writeFeed().catch(() => { }); }, 6000); }
+
+// ---------- calendar feed: shifts, leave and planned training as an .ics file other calendars can subscribe to ----------
+// Written to _system/notebook.ics in a GitHub notebook when it changes. n8n serves it at a private link, and Proton
+// Calendar subscribes to that link. Only sessions planned as actions go in, never events that came from your calendar.
+const FEED_PATH = () => SYS + '/notebook.ics';
+const icsEsc = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsUtc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsDay = k => k.replace(/-/g, '');
+const icsFold = l => { const cs = Array.from(l), out = []; for (let i = 0; i < cs.length; i += 60) out.push((i ? ' ' : '') + cs.slice(i, i + 60).join('')); return out.join('\r\n'); };
+const hashStr = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
+function feedIcs() {
+  const today = fromYmd(ymd()), evs = [], c = +SH().commute || 0;
+  const allDay = (uid, k, title, desc = '') => evs.push([`UID:${uid}@notebook`, `DTSTART;VALUE=DATE:${icsDay(k)}`, `DTEND;VALUE=DATE:${icsDay(ymd(addDays(fromYmd(k), 1)))}`, `SUMMARY:${icsEsc(title)}`, 'TRANSP:TRANSPARENT', ...(desc ? [`DESCRIPTION:${icsEsc(desc)}`] : [])]);
+  const timed = (uid, a, b, title, desc = '', busy = true) => evs.push([`UID:${uid}@notebook`, `DTSTART:${icsUtc(a)}`, `DTEND:${icsUtc(b)}`, `SUMMARY:${icsEsc(title)}`, `TRANSP:${busy ? 'OPAQUE' : 'TRANSPARENT'}`, ...(desc ? [`DESCRIPTION:${icsEsc(desc)}`] : [])]);
+  for (let i = -14; i <= 90; i++) {
+    const d = addDays(today, i), k = ymd(d), w = dayWork(k);
+    if (w && w.kind === 'shift') timed(`nb-work-${k}`, atMin(d, w.a), atMin(d, w.b), w.changed ? 'Work (changed shift)' : 'Work', c ? `Leave at ${hm(atMin(d, w.a - c))}. From Notebook.` : 'From Notebook.');
+    else if (w) allDay(`nb-work-${k}`, k, w.label, 'From Notebook.');
+    for (const p of dayPlan(k).plan) {
+      if (!p.t || p.st === 'skip') continue;
+      const title = `${p.st === 'done' ? '✓ ' : ''}${TR_ICON[p.kind] || ''} ${p.text}`.trim(), uid = `nb-tr-${k}-${hashStr(p.text)}`;
+      if (p.time) { const a = atTime(d, p.time), b = p.t.until ? atTime(d, p.t.until) : new Date(a.getTime() + sessionNeed(p) * 60000); timed(uid, a, b, title, 'Planned in Notebook.', false); }
+      else allDay(uid, k, title, 'Planned in Notebook.');
+    }
+  }
+  const r = raceInfo(); if (r && r.days >= -14) allDay(`nb-race-${r.date}`, r.date, `🏁 ${r.name}${r.goal ? ` (${r.goal})` : ''}`);
+  const stamp = `DTSTAMP:${icsUtc(new Date())}`;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Notebook//Shifts and training//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Notebook: work and training', 'X-PUBLISHED-TTL:PT6H', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+    ...evs.flatMap(e => ['BEGIN:VEVENT', stamp, ...e, 'END:VEVENT']), 'END:VCALENDAR'];
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+let feedLast = '';
+const feedKey = t => t.replace(/^DTSTAMP:.*$/gm, '');
+async function writeFeed() {
+  if (!S.store || S.store.kind !== 'github' || S.cfg.icsFeed === false) return;
+  const ics = feedIcs(), key = feedKey(ics); if (key === feedLast) return;
+  try { const old = await S.store.readMeta(FEED_PATH()); if (old && feedKey(old.text.replace(/\r?\n/g, '\r\n')) === key) { feedLast = key; return; } } catch { }
+  await S.store.write(FEED_PATH(), ics); feedLast = key;
+}
 async function writeStats() {
   if (!S.store || S.store.kind !== 'github') return;
   const s = todayStats(), key = JSON.stringify(s); if (key === statsLast) return;
@@ -7176,6 +7220,11 @@ function viewAuto() {
     <div class="row" style="flex-wrap:nowrap;max-width:420px"><label class="field" style="flex:1"><span>Remind me this many minutes before</span><input type="number" id="s-lead" min="1" max="60" value="${c.leadMinutes}"></label><label class="field" style="flex:1"><span>Days of calendar to show</span><input type="number" id="s-days" min="1" max="31" value="${c.daysAhead}"></label></div>
     <details class="tm-more"><summary>Other calendar formats</summary><p>A <code>${SYS}/calendar.json</code> file works too, written by any script or automation. A plain list of events like this one is enough:</p>
     <div class="code" id="c-feed"><button class="btn small" data-act="copy" data-src="c-feed">Copy</button>${esc(SAMPLE_FEED)}</div></details>
+
+    <h2>Your shifts and training in Proton</h2>
+    <p>${S.store && S.store.kind === 'github' ? `Notebook keeps <code>${SYS}/notebook.ics</code> up to date with your shifts, leave, planned training sessions and race day, from two weeks ago to three months ahead. Your n8n workflow <b>Notebook calendar feed</b> serves it at a private link, and Proton Calendar subscribes to that link (Add calendar from URL). Proton checks it a few times a day.` : 'When your notes are on GitHub, Notebook keeps a calendar file of your shifts, leave and planned training that Proton Calendar can subscribe to through n8n.'}</p>
+    <label class="check"><input type="checkbox" id="s-feed"${c.icsFeed === false ? '' : ' checked'}><span>Keep the calendar file up to date<br><small style="color:var(--mute)">Only actions you planned in Notebook go in, never events that came from your calendar.</small></span></label>
+    ${S.store && S.store.kind === 'github' ? '<div class="row" style="margin-bottom:16px"><button class="btn" data-act="feed-now">Update it now</button><button class="btn ghost" data-act="feed-download">Download a copy</button></div>' : ''}
 
     <h2>Capture from your phone</h2>
     <p>Anything that can save a text file into <code>${esc(c.folders.inbox)}</code> can add to your notes, for example a notes app on your phone that syncs to the same folder. A Markdown file there shows up in your Inbox the next time the app refreshes. Start it with a <code># Title</code> line and write actions as <code>- [ ] </code> lines.</p>
@@ -8365,6 +8414,8 @@ const ACT = {
   'tidy-stale'() { S.tf = { ...TF_BLANK(), due: 'none', owed: 'mine', group: 'project' }; go({ name: 'tasks' }); toast('Actions with no date. Give them a date, park them as someday or delete them.'); },
   't-tab'(el) { UI['tab_' + el.dataset.card] = el.dataset.t; saveUI(); renderMain(); },
   'today-edit'() { S.todayEdit = !S.todayEdit; if (!S.todayEdit) { UI.cardsSeen = [...new Set([...(UI.cardsSeen || []), ...TODAY2_NEW])]; saveUI(); } renderMain(); },
+  async 'feed-now'() { feedLast = ''; await writeFeed(); toast(S.cfg.icsFeed === false ? 'The calendar file is switched off' : 'Calendar file updated'); },
+  'feed-download'() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([feedIcs()], { type: 'text/calendar' })); a.download = 'notebook.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'bk-week'(el) { const r = $(`#bk-w${el.dataset.i}`); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1200); } },
   'today-fold'(el) { const L = todayLayout(), k = el.dataset.sec; L.fold = L.fold.includes(k) ? L.fold.filter(x => x !== k) : [...L.fold, k]; saveTodayLayout(L); renderMain(); },
   'today-more'(el, e) { if (e) e.preventDefault(); const d = el.closest('details'); if (!d) return; d.open = !d.open; UI.todayMoreOpen = d.open ? 1 : 0; saveUI(); },
@@ -8554,6 +8605,7 @@ async function readSettings() {
   const a = $('#s-auto'); if (a) S.cfg.autoMeetingNotes = a.checked;
   const co = $('#s-carry'); if (co) S.cfg.carryOver = co.checked;
   const cd = $('#s-capdef'); if (cd) S.cfg.captureDefault = cd.value;
+  const fd = $('#s-feed'); if (fd) S.cfg.icsFeed = fd.checked;
   const rv = $('#s-rvday'); if (rv) S.cfg.reviewDay = +rv.value;
   const sd = $('#s-stale'); if (sd) S.cfg.staleDays = +sd.value;
   const dn = $('#s-donenote'); if (dn) S.cfg.doneNote = dn.value;
@@ -8712,6 +8764,7 @@ document.addEventListener('change', e => {
   if (e.target.matches && e.target.matches('[data-fmkey]')) { const k = e.target.dataset.fmkey, v = e.target.value.trim().replace(/\n/g, ' '); personEdit(t => setFm(t, k, v)); return; }
   if (e.target.matches && e.target.matches('[data-sq]')) { SQ()[e.target.dataset.sq] = e.target.value; renderMain(); return; }
   if (e.target.id === 'sq-open') { SQ().openOnly = e.target.checked; renderMain(); return; }
+  if (e.target.id === 's-feed') { S.cfg.icsFeed = e.target.checked; saveCfg().then(() => toast(e.target.checked ? 'Calendar file on' : 'Calendar file off')); return; }
   if (e.target.id === 's-peek') { UI.noPeek = !e.target.checked; saveUI(); return; }
   if (e.target.id === 's-size' || e.target.id === 's-width') { UI[e.target.id === 's-size' ? 'size' : 'width'] = e.target.value; saveUI(); applyUI(); return; }
   if (e.target.id === 'res-sort') { UI.resSort = e.target.value; saveUI(); renderMain(); return; }
