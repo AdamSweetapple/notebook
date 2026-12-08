@@ -1715,6 +1715,8 @@ const GH_IDX = SYS + '/mtimes.json';
 const b64bytes = b => { let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
 const b64enc = s => b64bytes(new TextEncoder().encode(s));
 const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(String(s || '').replace(/\s/g, '')), c => c.charCodeAt(0)));
+const ghRaced = e => e && e.status === 409 && /but expected|reference (?:cannot|could not) be updated|update is not a fast.?forward/i.test(e.gh || '');
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
 const isNetErr = e => !!e && !e.status && (e.name === 'TypeError' || /failed to fetch|networkerror|load failed|network/i.test(e.message || ''));
 async function inPool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); })); }
 function ghMessage(status, msg) {
@@ -1729,7 +1731,7 @@ class GitHubStore {
     this.kind = 'github'; this.owner = o.owner; this.repo = o.repo; this.branch = o.branch || 'main'; this.token = o.token;
     this.name = `${o.owner}/${o.repo}`; this.key = this.name.toLowerCase();
     this.shas = new Map(); this.blobText = new Map(); this.mtimes = {}; this.idxSha = ''; this.head = ''; this.files = null;
-    this.dirsSeen = []; this.urls = new Map(); this.offline = false;
+    this.dirsSeen = []; this.urls = new Map(); this.offline = false; this.q = Promise.resolve();
     try { this.pending = JSON.parse(localStorage.getItem('pn.ghpending:' + this.key) || '{}'); } catch { this.pending = {}; }
     try { this.made = new Set(JSON.parse(localStorage.getItem('pn.ghdirs:' + this.key) || '[]')); } catch { this.made = new Set(); }
   }
@@ -1828,27 +1830,34 @@ class GitHubStore {
   }
   // after our own commit, move our idea of the branch along without reloading the whole tree
   advance(commit) { if (commit && commit.parents && commit.parents[0] && commit.parents[0].sha === this.head) this.head = commit.sha; else this.head = ''; this.persist(); }
-  async put(path, content, { binary = false, retry = true } = {}) {
+  // GitHub takes one change to a branch at a time: two saves landing together make one fail with
+  // "is at … but expected …". So every change goes through this queue, one after another.
+  serial(fn) { const run = this.q.then(fn, fn); this.q = run.catch(() => { }); return run; }
+  put(path, content, { binary = false } = {}) { return this.serial(() => this._put(path, content, binary, 0)); }
+  del(path) { return this.serial(() => this._del(path, 0)); }
+  async _put(path, content, binary, tries) {
     const sha = this.shas.get(path), body = { message: `${sha ? 'Update' : 'Add'} ${path}`, content: binary ? content : b64enc(content), branch: this.branch };
     if (sha) body.sha = sha;
     try {
       const j = await this.api(`/contents/${this.enc(path)}`, { method: 'PUT', body: JSON.stringify(body) });
       this.shas.set(path, j.content.sha); if (!binary) this.blobText.set(j.content.sha, content); this.advance(j.commit);
     } catch (e) {
-      if (retry && (e.status === 409 || e.status === 422)) { // our copy of the file was out of date: look it up and try once more
+      if (tries < 5 && ghRaced(e)) { await sleepMs(300 * (tries + 1)); return this._put(path, content, binary, tries + 1); } // something else changed the repo a moment ago (the sync, another device): try again
+      if (tries < 2 && (e.status === 409 || e.status === 422)) { // our copy of the file was out of date: look it up and try again
         try { this.shas.set(path, (await this.api(this.contents(path))).sha); } catch (e2) { if (e2.status === 404) this.shas.delete(path); else throw e2; }
-        return this.put(path, content, { binary, retry: false });
+        return this._put(path, content, binary, tries + 1);
       }
       throw e;
     }
   }
-  async del(path, retry = true) {
+  async _del(path, tries) {
     let sha = this.shas.get(path);
     if (!sha) { try { sha = (await this.api(this.contents(path))).sha; } catch (e) { if (e.status === 404) return; throw e; } }
     try { const j = await this.api(`/contents/${this.enc(path)}`, { method: 'DELETE', body: JSON.stringify({ message: `Delete ${path}`, sha, branch: this.branch }) }); this.shas.delete(path); this.advance(j && j.commit); }
     catch (e) {
       if (e.status === 404) { this.shas.delete(path); return; }
-      if (retry && (e.status === 409 || e.status === 422)) { this.shas.delete(path); return this.del(path, false); }
+      if (tries < 5 && ghRaced(e)) { await sleepMs(300 * (tries + 1)); return this._del(path, tries + 1); }
+      if (tries < 2 && (e.status === 409 || e.status === 422)) { this.shas.delete(path); return this._del(path, tries + 1); }
       throw e;
     }
   }
@@ -1912,14 +1921,15 @@ class GitHubStore {
   async mkdir(path) { this.made.add(path); try { localStorage.setItem('pn.ghdirs:' + this.key, JSON.stringify([...this.made])); } catch { } }
   async dirs() { if (!this.allDirs) { try { await this.list(); } catch { return []; } } return this.allDirs.filter(d => d.split('/').length <= 2); }
   // several files in one commit (moving a folder, importing): needs a signal
-  async commitTree(entries, message) {
+  commitTree(entries, message) { return this.serial(() => this._commitTree(entries, message)); }
+  async _commitTree(entries, message) {
     for (let tries = 0; ; tries++) {
       const head = await this.headSha(); if (!head) throw new Error('The repository is empty.');
       const c = await this.api(`/git/commits/${head}`);
       const t = await this.api('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: c.tree.sha, tree: entries }) });
       const nc = await this.api('/git/commits', { method: 'POST', body: JSON.stringify({ message, tree: t.sha, parents: [head] }) });
       try { await this.api(`/git/refs/heads/${this.enc(this.branch)}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) }); this.head = ''; return nc.sha; }
-      catch (e) { if (e.status === 422 && tries < 3) continue; throw e; }
+      catch (e) { if ((e.status === 422 || ghRaced(e)) && tries < 5) { await sleepMs(300 * (tries + 1)); continue; } throw e; }
     }
   }
   async moveDir(src, dest) {
