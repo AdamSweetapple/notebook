@@ -278,6 +278,7 @@ h2.sec small{font-weight:400;font-size:13px;color:var(--mute);letter-spacing:-.0
 .modal .opt-row input[type=time],.modal .opt-row input[type=date]{width:auto;flex:0 0 auto}
 .tm-sec .opt-row{margin:6px 0}
 .tm-more summary{cursor:pointer;font-size:13px;color:var(--mute);margin:10px 0 2px}
+.nt-list{margin:6px 0 10px;max-width:640px}.nt-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}.nt-row .check{margin:0;flex:1 1 220px}.nt-more{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.nt-more input[type=number]{width:64px}.nt-more input[type=time]{width:110px}.nt-days{display:inline-flex;flex-wrap:wrap;gap:6px}.nt-days label{display:inline-flex;align-items:center;gap:3px}
 .tm-more[open] summary{color:var(--ink)}
 .tkt-row{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:13px}
 .tkt-row .tk{flex:none;font-weight:600}
@@ -4226,8 +4227,13 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.09-phone';
+const APP_VERSION = '2026.12.09-notify';
 const CHANGES = [
+  { v: '2026.12.09-notify', title: 'Notifications on your phone and computer', items: [
+    'Settings, Calendar and capture, Notifications: switch them on, press New for a topic, and subscribe to it in the free ntfy app on your phone and at ntfy.sh/app on your computer.',
+    'You get a nudge for actions with a time, today’s training session, when to leave for a shift, habits still open in the evening and weigh-in days. Each one has its own time and can be switched off.',
+    'Your n8n workflow “Notebook reminders to ntfy” sends them. Send a test checks ntfy works, and What’s coming up lists the week ahead.'
+  ] },
   { v: '2026.12.09-phone', title: 'Better on your phone', items: [
     'The phone’s back gesture now goes back a page, and closes a sheet or the menu, instead of leaving Notebook. Pull a sheet down to close it.',
     'Sheets stay above the keyboard, and the + button steps aside while you scroll down or when it would cover a button.',
@@ -7542,11 +7548,12 @@ function todayStats() {
   return { date: k, plan_done: todays.every(p => p.st === 'done') ? 1 : 0, planned_today: todays.map(p => p.text), plan, actions_done: done.length, hard_thing: done.some(t => FROG_RE.test(t.raw)) ? 1 : 0,
     focus_done: focus.filter(t => t.done).length, focus_total: focus.length, journal_words: journal,
     training_sessions: ss.length, training_minutes: Math.round(ss.reduce((a, s) => a + (s.mins || 0), 0)), run_km: Math.round(runs.reduce((a, s) => a + (s.km || 0), 0) * 10) / 10,
-    habits_done: hb.filter(h => habitDone(h, k)).length, habits_total: hb.length,
+    habits_done: hb.filter(h => habitDone(h, k)).length, habits_total: hb.length, habits_left: hb.filter(h => !habitDone(h, k)).map(h => h.name),
+    weight: parseFloat(d && d.fm.weight) || 0,
     protein: Math.round(+((d && d.fm.protein) || 0)), kcal: Math.round(+((d && d.fm.kcal) || 0)) };
 }
 let statsT = null, statsLast = '';
-function scheduleStats() { if (!S.store || S.store.kind !== 'github' || !S.cfg.setupDone) return; clearTimeout(statsT); statsT = setTimeout(() => { writeStats().catch(() => { }); writeFeed().catch(() => { }); }, 6000); }
+function scheduleStats() { if (!S.store || S.store.kind !== 'github' || !S.cfg.setupDone) return; clearTimeout(statsT); statsT = setTimeout(() => { writeStats().catch(() => { }); writeFeed().catch(() => { }); writeReminders().catch(() => { }); }, 6000); }
 
 // ---------- calendar feed: shifts, leave and planned training as an .ics file other calendars can subscribe to ----------
 // Written to _system/notebook.ics in a GitHub notebook when it changes. n8n serves it at a private link, and Proton
@@ -7591,6 +7598,88 @@ async function writeStats() {
   const s = todayStats(), key = JSON.stringify(s); if (key === statsLast) return;
   try { const old = await S.store.readMeta(SYS + '/today.json'); if (old) { const o = JSON.parse(old.text); delete o.updated; if (JSON.stringify(o) === key) { statsLast = key; return; } } } catch { }
   await S.store.write(SYS + '/today.json', JSON.stringify({ ...s, updated: new Date().toISOString() }, null, 1) + '\n'); statsLast = key;
+}
+
+// ---------- notifications: _system/reminders.json, sent to the ntfy app by n8n ----------
+// Notebook can't push on its own (it's a static page), so it writes what's coming up in the next week, with times,
+// and the n8n workflow "Notebook reminders to ntfy" checks the file every 5 minutes and sends whatever is due.
+const NT_PATH = () => SYS + '/reminders.json';
+const NT_DEF = { on: false, server: 'https://ntfy.sh', topic: '', tasks: true, taskLead: 5, training: true, trainAt: '17:00', trainLead: 15, leave: true, leaveLead: 10, habits: true, habitsAt: '20:30', weigh: true, weighAt: '07:30', weighDays: [1, 3, 5], briefs: true };
+const NT = () => ({ ...NT_DEF, ...(S.cfg.notify || {}) });
+const ntTopic = () => 'nb-' + Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const appUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://adamsweetapple.github.io/notebook/';
+function ntItems() {
+  const n = NT(), out = [], now = new Date(), today = fromYmd(ymd()), c = +SH().commute || 0, click = appUrl();
+  let k = '';
+  const add = (kind, key, at, title, message, tags, extra = {}) => { if (at > now) out.push({ id: `${kind}-${hashStr(key + '|' + at.toISOString())}`, kind, at: at.toISOString(), date: k, title, message, tags, click, ...extra }); };
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(today, i), w = dayWork(k = ymd(d)), shift = w && w.kind === 'shift' ? w : null;
+    if (n.leave && shift) {
+      const go = atMin(d, shift.a - c);
+      add('leave', k, new Date(go.getTime() - (+n.leaveLead || 0) * 60000), c ? `Leave for work at ${hm(go)}` : `Shift starts at ${hm(atMin(d, shift.a))}`, `${shift.label}${c ? ` · ${dur(c)} to get there` : ''}`, ['briefcase']);
+    }
+    if (n.tasks) for (const t of openTasks().filter(t => t.due === k && t.at && !isTrainingTask(t))) {
+      const a = atTime(d, t.at);
+      add('task', `${t.path}|${t.text}`, new Date(a.getTime() - (+n.taskLead || 0) * 60000), `⏰ ${t.at} ${plainTask(t)}`.slice(0, 120), `${t.until ? `Until ${t.until} · ` : ''}${(S.notes.get(t.path) || {}).name || ''}`, ['alarm_clock']);
+    }
+    if (n.training) for (const p of dayPlan(k).plan.filter(p => p.st !== 'skip' && p.st !== 'done')) {
+      let a = p.time ? new Date(atTime(d, p.time).getTime() - (+n.trainLead || 0) * 60000) : atTime(d, n.trainAt);
+      if (!p.time && shift) { const m = hhmmToMin(n.trainAt); if (m >= shift.a - c && m < shift.b + c) { const after = shift.b + c + 15; if (after > 21 * 60) continue; a = atMin(d, after); } }
+      add('training', `${k}|${p.text}`, a, `${TR_ICON[p.kind] || '💪'} ${p.time ? `${p.time} ` : 'Today: '}${p.text}`.slice(0, 120), 'Planned in Notebook. Tick it off in Training when it’s done.', ['runner'], { check: 'training' });
+    }
+    if (n.habits) {
+      const hb = HB().filter(h => hbOn(h, d) && (!h.created || k >= h.created) && !(k === ymd() && habitDone(h, k)));
+      if (hb.length) add('habits', k, atTime(d, n.habitsAt), `${plural(hb.length, 'habit')} still to do`, hb.map(h => h.name).join(', '), ['seedling'], { check: 'habits' });
+    }
+    if (n.weigh && (n.weighDays || []).includes(d.getDay())) add('weigh', k, atTime(d, n.weighAt), 'Time to weigh in', 'Tap +, then Weight, in Notebook. Or log it in Calories Club.', ['scales'], { check: 'weight' });
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+}
+let ntLast = '';
+async function writeReminders(force) {
+  if (!S.store || S.store.kind !== 'github' || !S.cfg.notify) return;
+  const n = NT(), live = !!(n.on && n.topic), body = { on: live, server: n.server, topic: n.topic, briefs: live && !!n.briefs, app: appUrl(), items: live ? ntItems() : [] };
+  const key = JSON.stringify(body); if (!force && key === ntLast) return;
+  try { const old = await S.store.readMeta(NT_PATH()); if (old) { const o = JSON.parse(old.text); delete o.updated; if (JSON.stringify(o) === key) { ntLast = key; return; } } } catch { }
+  await S.store.write(NT_PATH(), JSON.stringify({ ...body, updated: new Date().toISOString() }, null, 1) + '\n'); ntLast = key;
+}
+async function ntTest() {
+  const n = NT(); if (!n.topic) { toast('Press New to make a topic first'); return; }
+  try {
+    const r = await fetch(n.server.replace(/\/+$/, ''), { method: 'POST', body: JSON.stringify({ topic: n.topic, title: 'Notebook test', message: 'Notifications from Notebook reach this device.', tags: ['white_check_mark'], click: appUrl() }) });
+    toast(r.ok ? 'Test sent. It should arrive in ntfy in a few seconds' : `ntfy answered ${r.status}`);
+  } catch { toast('Couldn’t reach ntfy. Check the server address and your signal'); }
+}
+function ntSection() {
+  const n = NT(), gh = S.store && S.store.kind === 'github', days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const tm = (id, v) => `<input type="time" id="${id}" value="${esc(v)}" step="300">`, num = (id, v) => `<input type="number" id="${id}" min="0" max="120" value="${esc(String(v))}">`;
+  const ck = (id, on, label, more = '') => `<div class="nt-row"><label class="check"><input type="checkbox" id="${id}"${on ? ' checked' : ''}><span>${label}</span></label>${more ? `<div class="nt-more">${more}</div>` : ''}</div>`;
+  return `<h2>Notifications</h2>
+    <p>${gh ? `Notebook writes what’s coming up to <code>${SYS}/reminders.json</code>. Your n8n workflow <b>Notebook reminders to ntfy</b> checks it every 5 minutes and sends each one to the free <b>ntfy</b> app on your phone, and to <a href="https://ntfy.sh/app" target="_blank" rel="noopener">ntfy.sh/app</a> on your computer. Subscribe to the topic below in both.` : 'Notifications work when your notes are on GitHub.'}</p>
+    ${gh ? `${ck('nt-on', n.on, '<b>Send me notifications</b>')}
+    <label class="field" style="max-width:520px"><span>ntfy topic</span><span class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="nt-topic" value="${esc(n.topic)}" autocomplete="off" spellcheck="false" placeholder="Press New"><button class="btn small" type="button" data-act="nt-new">New</button><button class="btn small" type="button" data-act="nt-copy">Copy</button></span><small>Treat it like a password: anyone who knows it can read your reminders.</small></label>
+    <details class="tm-more"><summary>Server</summary><label class="field" style="max-width:520px"><span>ntfy server</span><input type="url" id="nt-server" value="${esc(n.server)}"><small>Leave it as ntfy.sh unless you host your own.</small></label></details>
+    <div class="nt-list">
+    ${ck('nt-tasks', n.tasks, 'Actions with a time (⏰)', `${num('nt-tlead', n.taskLead)} min before`)}
+    ${ck('nt-train', n.training, 'Today’s training session', `${num('nt-trlead', n.trainLead)} min before, or at ${tm('nt-trat', n.trainAt)} if it has no time`)}
+    ${ck('nt-leave', n.leave, 'When to leave for a shift', `${num('nt-llead', n.leaveLead)} min before`)}
+    ${ck('nt-habits', n.habits, 'Habits not done yet', `at ${tm('nt-hbat', n.habitsAt)}`)}
+    ${ck('nt-weigh', n.weigh, 'Weigh-in reminder', `at ${tm('nt-wat', n.weighAt)} on <span class="nt-days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<label><input type="checkbox" data-ntday="${i}"${(n.weighDays || []).includes(i) ? ' checked' : ''}>${days[i]}</label>`).join('')}</span>`)}
+    ${ck('nt-briefs', n.briefs, 'Morning and evening briefs')}
+    </div>
+    <p class="sub" style="font-size:12px">Training, habits and weigh-in reminders are skipped if Notebook already shows them done. Notebook refreshes the list, a week ahead, whenever you use it.</p>
+    <div class="row" style="margin-bottom:16px"><button class="btn primary" data-act="nt-save">Save</button><button class="btn" data-act="nt-test">Send a test</button><button class="btn ghost" data-act="nt-show">What’s coming up</button></div>` : ''}`;
+}
+function ntRead() {
+  const v = id => { const e = $('#' + id); return e ? e.value : ''; }, c = id => { const e = $('#' + id); return !!(e && e.checked); };
+  S.cfg.notify = { ...NT(), on: c('nt-on'), topic: v('nt-topic').trim(), server: (v('nt-server') || NT_DEF.server).trim(), tasks: c('nt-tasks'), taskLead: +v('nt-tlead') || 0, training: c('nt-train'), trainLead: +v('nt-trlead') || 0, trainAt: v('nt-trat') || NT_DEF.trainAt,
+    leave: c('nt-leave'), leaveLead: +v('nt-llead') || 0, habits: c('nt-habits'), habitsAt: v('nt-hbat') || NT_DEF.habitsAt, weigh: c('nt-weigh'), weighAt: v('nt-wat') || NT_DEF.weighAt, weighDays: $$('[data-ntday]').filter(x => x.checked).map(x => +x.dataset.ntday), briefs: c('nt-briefs') };
+}
+function ntShow() {
+  const it = NT().on && NT().topic ? ntItems() : [];
+  modal(`<h2>Coming up</h2><p class="sub" style="margin:-6px 0 12px">The notifications lined up for the next week. Training, habits and weigh-ins are skipped if they’re already done.</p>
+    ${it.length ? `<div class="list">${it.slice(0, 40).map(x => { const a = new Date(x.at); return `<div class="blk-row"><span><b>${esc(relDay(ymd(a)))} ${hm(a)}</b> · ${esc(x.title)}<br><small style="color:var(--mute)">${esc(x.message)}</small></span></div>`; }).join('')}</div>` : '<div class="none">Nothing lined up. Switch notifications on and make a topic first.</div>'}
+    <div class="foot"><button class="btn" data-act="close-modal">Close</button></div>`, { cls: 'wide' });
 }
 
 // ---------- countdowns: big dates, with the days off you actually have before each ----------
@@ -7782,6 +7871,8 @@ function viewAuto() {
     <p>${S.store && S.store.kind === 'github' ? `Notebook keeps <code>${SYS}/notebook.ics</code> up to date with your shifts, leave, planned training sessions and race day, from two weeks ago to three months ahead. Your n8n workflow <b>Notebook calendar feed</b> serves it at a private link, and Proton Calendar subscribes to that link (Add calendar from URL). Proton checks it a few times a day.` : 'When your notes are on GitHub, Notebook keeps a calendar file of your shifts, leave and planned training that Proton Calendar can subscribe to through n8n.'}</p>
     <label class="check"><input type="checkbox" id="s-feed"${c.icsFeed === false ? '' : ' checked'}><span>Keep the calendar file up to date<br><small style="color:var(--mute)">Only actions you planned in Notebook go in, never events that came from your calendar.</small></span></label>
     ${S.store && S.store.kind === 'github' ? '<div class="row" style="margin-bottom:16px"><button class="btn" data-act="feed-now">Update it now</button><button class="btn ghost" data-act="feed-download">Download a copy</button></div>' : ''}
+
+    ${ntSection()}
 
     <h2>Capture from your phone</h2>
     <p>Anything that can save a text file into <code>${esc(c.folders.inbox)}</code> can add to your notes, for example a notes app on your phone that syncs to the same folder. A Markdown file there shows up in your Inbox the next time the app refreshes. Start it with a <code># Title</code> line and write actions as <code>- [ ] </code> lines.</p>
@@ -8971,6 +9062,11 @@ const ACT = {
   'tidy-stale'() { S.tf = { ...TF_BLANK(), due: 'none', owed: 'mine', group: 'project' }; go({ name: 'tasks' }); toast('Actions with no date. Give them a date, park them as someday or delete them.'); },
   't-tab'(el) { UI['tab_' + el.dataset.card] = el.dataset.t; saveUI(); renderMain(); },
   'today-edit'() { S.todayEdit = !S.todayEdit; if (!S.todayEdit) { UI.cardsSeen = [...new Set([...(UI.cardsSeen || []), ...TODAY2_NEW])]; saveUI(); } renderMain(); },
+  'nt-new'() { const i = $('#nt-topic'); if (i) { i.value = ntTopic(); toast('New topic made. Press Save, then subscribe to it in ntfy'); } },
+  'nt-copy'() { const i = $('#nt-topic'); if (i && i.value.trim()) copyText(i.value.trim()); },
+  async 'nt-save'() { ntRead(); const n = NT(); if (n.on && !n.topic) { S.cfg.notify.topic = ntTopic(); } await saveCfg(); await writeReminders(true); toast(n.on ? 'Notifications saved' : 'Notifications off'); renderMain(); },
+  async 'nt-test'() { ntRead(); await ntTest(); },
+  'nt-show'() { ntRead(); ntShow(); },
   async 'feed-now'() { feedLast = ''; await writeFeed(); toast(S.cfg.icsFeed === false ? 'The calendar file is switched off' : 'Calendar file updated'); },
   'feed-download'() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([feedIcs()], { type: 'text/calendar' })); a.download = 'notebook.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); },
   'bk-week'(el) { const r = $(`#bk-w${el.dataset.i}`); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1200); } },
