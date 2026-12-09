@@ -1810,7 +1810,9 @@ body.theme-new .welcome{background:radial-gradient(120% 80% at 10% 0%,#3b2f86 0%
   .task-row > input[type=checkbox],.wk-task > input[type=checkbox],.sub-row > input[type=checkbox]{margin:1px 2px 0 0}
   body.theme-new .btn{min-height:44px}
   body.theme-new .btn.small{min-height:40px}
-  .seg button,body.theme-new .seg button{min-height:40px;padding:6px 14px}
+  .seg button,body.theme-new .seg button{min-height:40px;min-width:44px;padding:6px 14px;white-space:nowrap}
+  h2.sec small .seg button{min-height:36px;padding:4px 12px}
+  h2.sec{flex-wrap:wrap;row-gap:6px}
   .achip{min-height:40px;padding:6px 14px}
   .tmenu{min-width:44px;min-height:40px;padding:0 8px;margin:-8px -6px -8px 0;align-self:flex-start}
   .tr-add{min-width:36px;min-height:36px;font-size:20px}
@@ -1823,6 +1825,8 @@ body.theme-new .welcome{background:radial-gradient(120% 80% at 10% 0%,#3b2f86 0%
   /* the Training, Week and Settings tab strips: run edge to edge, fade at the edge so the rest reads as scrollable */
   .vtabs{margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
   .vtabs.at-end{-webkit-mask-image:none;mask-image:none}
+  .vtabs.scrolled{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+  .vtabs.scrolled.at-end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
   .vtabs button{min-height:40px;padding:8px 16px}
   /* the top bar already names the page */
   .page-head h1.ph-dup{display:none}
@@ -1855,6 +1859,32 @@ body.theme-new .welcome{background:radial-gradient(120% 80% at 10% 0%,#3b2f86 0%
   .modal{max-height:90vh;max-height:calc(100dvh - env(safe-area-inset-top) - 24px);overscroll-behavior:contain;transition:transform .2s ease}
   .modal.dragging{transition:none}
   .modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 10px}
+  /* sheet buttons wrap onto a second row instead of running off the side; with three or more, the main one gets its own row */
+  .modal .foot{flex-wrap:wrap;row-gap:8px}
+  .modal .foot .btn{flex:1 1 auto;margin:0!important;justify-content:center}
+  .modal .foot:has(> .btn:nth-of-type(3)) .btn.primary{flex-basis:100%;order:9}
+  .modal .btn{max-width:100%;white-space:normal;text-align:center}
+  .modal .row,.modal .opt-row{flex-wrap:wrap}
+  .modal.wide .row{flex-wrap:wrap!important}
+  .modal.wide .row > .field{flex:1 1 40%!important;min-width:0}
+  .modal.wide .row > div:empty{display:none}
+  .field:has(#ts-race){flex-basis:100%!important}
+  select{min-height:44px}
+  .sh-opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sh-opts .btn{justify-content:center}
+  .rchip{min-height:36px}
+  /* note editor: one row of formatting buttons you can swipe along, each big enough to tap */
+  .fmt-bar,body.theme-new .fmt-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 10px;gap:4px}
+  .fmt-bar::-webkit-scrollbar{display:none}
+  .fmt-bar .fb.ic{width:40px;height:40px;flex:none}
+  .fmt-bar .state{flex:none;padding-left:6px}
+  /* Settings tabs: one row that scrolls */
+  .set-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .set-tabs>button{white-space:nowrap;min-height:44px;flex:none}
+  /* Plan the week: the outcome gets the full width, its project goes underneath */
+  .pl-oc{flex-wrap:wrap}
+  .pl-oc .pl-oc-t{flex:1 1 calc(100% - 40px);min-width:0}
+  .pl-oc .pl-oc-p{max-width:none;flex:1 1 100%;margin-left:32px}
   /* the + button steps aside while you scroll down or when it would cover a button */
   .fab{transition:transform .2s ease,opacity .2s ease}
   body.fab-off .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:none}
@@ -4227,8 +4257,14 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.09-notify2';
+const APP_VERSION = '2026.12.09-phone2';
 const CHANGES = [
+  { v: '2026.12.09-phone2', title: 'Phone fixes', items: [
+    'Sheets with several buttons, like Action, put them on two rows instead of running off the side. The main button gets its own row.',
+    'Training set up, Work and leave and Plan the week fit the screen, and the note editor’s formatting buttons are one row you can swipe along.',
+    'Back from a bottom tab goes to Today, then out of Notebook.',
+    'Settings tabs and the Training tab strip scroll in one row, and the + button keeps clear of buttons more reliably.'
+  ] },
   { v: '2026.12.09-notify2', title: 'Notification fixes', items: [
     'An action timed less than 5 minutes ahead still gets a notification, straight away.',
     'Notification settings saved on one device are picked up by your other devices without reopening Notebook.',
@@ -8853,7 +8889,9 @@ const ACT = {
   async 'gh-forget'() { if (!confirm('Remove the GitHub token from this browser? Your notes stay in the repository; you’ll need the token to open them here again.')) return; await flushSave(); try { localStorage.removeItem('pn.gh'); localStorage.removeItem('pn.backend'); } catch { } S.store = null; S.view = null; S.hist = []; renderWelcome(); },
   async 'browser-mode'() { Mem.load(); try { localStorage.setItem('pn.backend', 'browser'); } catch { } await openStore(Mem); },
   async switch() { await flushSave(); try { localStorage.removeItem('pn.backend'); } catch { } S.store = null; S.view = null; S.hist = []; renderWelcome(); },
-  nav(el) { const v = { name: el.dataset.view }; if (el.dataset.cat) v.cat = el.dataset.cat; if (v.name === 'week' || v.name === 'month' || v.name === 'time') v.off = 0; if (el.dataset.sort) { UI.peopleSort = el.dataset.sort; saveUI(); } go(v); },
+  async nav(el) { const v = { name: el.dataset.view }; if (el.dataset.cat) v.cat = el.dataset.cat; if (v.name === 'week' || v.name === 'month' || v.name === 'time') v.off = 0; if (el.dataset.sort) { UI.peopleSort = el.dataset.sort; saveUI(); }
+    if (el.closest('.tabbar')) { await go(v, { push: false }); S.hist = v.name === 'today' ? [] : [{ name: 'today' }]; backSync(); return; } // bottom tabs: back goes to Today, then out of the app
+    go(v); },
   open(el) { if (S.view && S.view.name === 'search') rememberSearch(SQ().q); go({ name: 'note', path: el.dataset.path }); },
   async 'open-link'(el, e) { e.preventDefault(); const n = resolve(el.dataset.name); if (n) go({ name: 'note', path: n.path }); else if (/^\d{4}-\d\d-\d\d$/.test(el.dataset.name) && !isNaN(fromYmd(el.dataset.name))) { const dn = await ensureDaily(fromYmd(el.dataset.name)); go({ name: 'note', path: dn.path }); } else newNoteDialog({ name: el.dataset.name, type: isAttendee(el.dataset.name) ? 'person' : 'note' }); },
   async back() { await flushSave(); const v = S.hist.pop(); go(v || { name: 'today' }, { push: false }); },
@@ -9616,9 +9654,9 @@ function phonePass(main, same) {
   const vt = main.querySelector('.vtabs');
   if (vt) {
     const on = vt.querySelector('button.on'); if (on && !same) vt.scrollLeft = Math.max(0, on.offsetLeft - 16 - (vt.clientWidth - on.offsetWidth) / 3);
-    const edge = () => vt.classList.toggle('at-end', vt.scrollLeft + vt.clientWidth >= vt.scrollWidth - 4); edge(); vt.addEventListener('scroll', edge, { passive: true });
+    const edge = () => { vt.classList.toggle('at-end', vt.scrollLeft + vt.clientWidth >= vt.scrollWidth - 4); vt.classList.toggle('scrolled', vt.scrollLeft > 4); }; edge(); vt.addEventListener('scroll', edge, { passive: true });
   }
-  if (isPhone()) requestAnimationFrame(fabCheck);
+  if (isPhone()) { requestAnimationFrame(fabCheck); setTimeout(fabCheck, 350); setTimeout(fabCheck, 1200); } // again once fonts and late parts have settled
 }
 // Android's back gesture: one history entry stands in for "something to go back to" (an open sheet, the menu, an earlier page).
 // Back closes the top thing or goes back a page; with nothing left, the next back leaves the app as usual.
