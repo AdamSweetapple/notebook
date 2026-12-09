@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Morning and evening briefs from a Notebook notes folder, short enough for a phone notification.
 
-Usage:  python3 notebook_brief.py <notes folder> morning|evening [--now "YYYY-MM-DD HH:MM"]
+Usage:  python3 notebook_brief.py <notes folder> morning|evening [--now "YYYY-MM-DD HH:MM"] [--save]
+
+--save also writes the brief to _system/brief.json, which n8n sends to the ntfy app.
 
 The morning brief is meant to run twice, early (around 05:00) and later (around 07:00).
 It prints SKIP when the other run is the right one: the early run speaks only on days you
@@ -297,6 +299,12 @@ def main():
         if not journal:
             out.append("Nothing in today's journal yet: two lines on how it went?")
     print("\n".join(out) if out else "SKIP")
+    if out and "--save" in sys.argv:
+        # for the n8n workflow "Notebook reminders to ntfy", which sends each new brief once
+        brief = {"id": f"{kind}-{tk}", "kind": kind, "date": tk, "at": now.isoformat(timespec="seconds"),
+                 "title": "Good morning" if kind == "morning" else "Evening wrap-up", "text": "\n".join(out)}
+        with open(os.path.join(root, "_system", "brief.json"), "w", encoding="utf-8") as f:
+            json.dump(brief, f, ensure_ascii=False, indent=1); f.write("\n")
 
 
 if __name__ == "__main__":
