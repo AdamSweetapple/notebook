@@ -4265,6 +4265,11 @@ const CHANGES = [
     'Back from a bottom tab goes to Today, then out of Notebook.',
     'Settings tabs and the Training tab strip scroll in one row, and the + button keeps clear of buttons more reliably.'
   ] },
+  { v: '2026.12.09-notify2', title: 'Notification fixes', items: [
+    'An action timed less than 5 minutes ahead still gets a notification, straight away.',
+    'Notification settings saved on one device are picked up by your other devices without reopening Notebook.',
+    'If saving the notification settings fails, Notebook now says so.'
+  ] },
   { v: '2026.12.09-notify', title: 'Notifications on your phone and computer', items: [
     'Settings, Calendar and capture, Notifications: switch them on, press New for a topic, and subscribe to it in the free ntfy app on your phone and at ntfy.sh/app on your computer.',
     'You get a nudge for actions with a time, today’s training session, when to leave for a shift, habits still open in the evening and weigh-in days. Each one has its own time and can be switched off.',
@@ -7647,7 +7652,7 @@ const appUrl = () => location.protocol.startsWith('http') ? location.origin + lo
 function ntItems() {
   const n = NT(), out = [], now = new Date(), today = fromYmd(ymd()), c = +SH().commute || 0, click = appUrl();
   let k = '';
-  const add = (kind, key, at, title, message, tags, extra = {}) => { if (at > now) out.push({ id: `${kind}-${hashStr(key + '|' + at.toISOString())}`, kind, at: at.toISOString(), date: k, title, message, tags, click, ...extra }); };
+  const add = (kind, key, at, title, message, tags, extra = {}, start = at) => { if (start <= now) return; if (at <= now) at = new Date(Math.floor(now.getTime() / 60000) * 60000); out.push({ id: `${kind}-${hashStr(key + '|' + start.toISOString())}`, kind, at: at.toISOString(), date: k, title, message, tags, click, ...extra }); };
   for (let i = 0; i < 7; i++) {
     const d = addDays(today, i), w = dayWork(k = ymd(d)), shift = w && w.kind === 'shift' ? w : null;
     if (n.leave && shift) {
@@ -7656,7 +7661,7 @@ function ntItems() {
     }
     if (n.tasks) for (const t of openTasks().filter(t => t.due === k && t.at && !isTrainingTask(t))) {
       const a = atTime(d, t.at);
-      add('task', `${t.path}|${t.text}`, new Date(a.getTime() - (+n.taskLead || 0) * 60000), `⏰ ${t.at} ${plainTask(t)}`.slice(0, 120), `${t.until ? `Until ${t.until} · ` : ''}${(S.notes.get(t.path) || {}).name || ''}`, ['alarm_clock']);
+      add('task', `${t.path}|${t.text}`, new Date(a.getTime() - (+n.taskLead || 0) * 60000), `⏰ ${t.at} ${plainTask(t)}`.slice(0, 120), `${t.until ? `Until ${t.until} · ` : ''}${(S.notes.get(t.path) || {}).name || ''}`, ['alarm_clock'], {}, a);
     }
     if (n.training) for (const p of dayPlan(k).plan.filter(p => p.st !== 'skip' && p.st !== 'done')) {
       let a = p.time ? new Date(atTime(d, p.time).getTime() - (+n.trainLead || 0) * 60000) : atTime(d, n.trainAt);
@@ -7673,7 +7678,9 @@ function ntItems() {
 }
 let ntLast = '';
 async function writeReminders(force) {
-  if (!S.store || S.store.kind !== 'github' || !S.cfg.notify) return;
+  if (!S.store || S.store.kind !== 'github') return;
+  if (!force) try { const r = await S.store.readMeta(SYS + '/notes-config.json'), j = r && JSON.parse(r.text); if (j && j.notify && JSON.stringify(j.notify) !== JSON.stringify(S.cfg.notify)) S.cfg.notify = j.notify; } catch { }
+  if (!S.cfg.notify) return;
   const n = NT(), live = !!(n.on && n.topic), body = { on: live, server: n.server, topic: n.topic, briefs: live && !!n.briefs, app: appUrl(), items: live ? ntItems() : [] };
   const key = JSON.stringify(body); if (!force && key === ntLast) return;
   try { const old = await S.store.readMeta(NT_PATH()); if (old) { const o = JSON.parse(old.text); delete o.updated; if (JSON.stringify(o) === key) { ntLast = key; return; } } } catch { }
@@ -9102,7 +9109,7 @@ const ACT = {
   'today-edit'() { S.todayEdit = !S.todayEdit; if (!S.todayEdit) { UI.cardsSeen = [...new Set([...(UI.cardsSeen || []), ...TODAY2_NEW])]; saveUI(); } renderMain(); },
   'nt-new'() { const i = $('#nt-topic'); if (i) { i.value = ntTopic(); toast('New topic made. Press Save, then subscribe to it in ntfy'); } },
   'nt-copy'() { const i = $('#nt-topic'); if (i && i.value.trim()) copyText(i.value.trim()); },
-  async 'nt-save'() { ntRead(); const n = NT(); if (n.on && !n.topic) { S.cfg.notify.topic = ntTopic(); } await saveCfg(); await writeReminders(true); toast(n.on ? 'Notifications saved' : 'Notifications off'); renderMain(); },
+  async 'nt-save'() { ntRead(); const n = NT(); if (n.on && !n.topic) { S.cfg.notify.topic = ntTopic(); } let err = null; try { await saveCfg(); } catch (e) { err = e; } try { await writeReminders(true); } catch (e) { err = err || e; } toast(err ? `Couldn’t save to GitHub (${err.message || err}). Press Save again.` : n.on ? 'Notifications saved' : 'Notifications off'); renderMain(); },
   async 'nt-test'() { ntRead(); await ntTest(); },
   'nt-show'() { ntRead(); ntShow(); },
   async 'feed-now'() { feedLast = ''; await writeFeed(); toast(S.cfg.icsFeed === false ? 'The calendar file is switched off' : 'Calendar file updated'); },
