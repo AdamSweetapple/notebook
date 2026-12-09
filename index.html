@@ -2,8 +2,9 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1d1b2e">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#f6f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#100f16" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1801,6 +1802,68 @@ body.theme-new .welcome{background:radial-gradient(120% 80% at 10% 0%,#3b2f86 0%
   .note:has(.note-body.mode-read) .fmt-bar,.note:has(.note-body.mode-overview) .fmt-bar{display:none} /* formatting buttons only while editing */
 }
 @media (prefers-color-scheme:dark) and (max-width:760px){body.theme-new .tabbar button.on{color:#fff}}
+/* ---------- phone friendly (Dec 2026): bigger targets, list layouts, sheets above the keyboard ---------- */
+@media (max-width:760px){
+  /* tap targets: 44px for main controls, 40px for secondary ones */
+  input[type=checkbox]{width:22px;height:22px}
+  .task-row > input[type=checkbox],.wk-task > input[type=checkbox],.sub-row > input[type=checkbox]{margin:1px 2px 0 0}
+  body.theme-new .btn{min-height:44px}
+  body.theme-new .btn.small{min-height:40px}
+  .seg button,body.theme-new .seg button{min-height:40px;padding:6px 14px}
+  .achip{min-height:40px;padding:6px 14px}
+  .tmenu{min-width:44px;min-height:40px;padding:0 8px;margin:-8px -6px -8px 0;align-self:flex-start}
+  .tr-add{min-width:36px;min-height:36px;font-size:20px}
+  .tr-det{min-height:36px}
+  .src{padding-top:4px;padding-bottom:4px}
+  .side-foot button{min-height:40px;text-align:left}
+  .nu-dh .btn{min-width:44px;font-size:20px}
+  .wk-more{min-height:32px;padding:0 8px}
+  .subs-h{min-height:36px}
+  /* the Training, Week and Settings tab strips: run edge to edge, fade at the edge so the rest reads as scrollable */
+  .vtabs{margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .vtabs.at-end{-webkit-mask-image:none;mask-image:none}
+  .vtabs button{min-height:40px;padding:8px 16px}
+  /* the top bar already names the page */
+  .page-head h1.ph-dup{display:none}
+  .page-head .sub{margin-top:0}
+  /* Training, this week: one row per day instead of a grid of tall boxes */
+  .tr-week{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+  .tr-day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:6px 6px 6px 12px;gap:6px}
+  .tr-day .tr-dh{display:contents}
+  .tr-day .tr-dh b{flex:0 0 58px;font-size:14px;align-self:center}
+  .tr-day .tr-it{flex:1 1 170px;width:auto;font-size:14px;padding:9px 10px;min-height:40px;order:1}
+  .tr-day .tr-rest{flex:1;font-size:13px;order:1}
+  .tr-day .tr-add{order:9;margin-left:auto;min-width:40px;min-height:40px}
+  .tr-bar small{font-size:11px}
+  .tr-bar:not(:nth-child(3n)) small{visibility:hidden}
+  /* Week: the day list instead of seven columns */
+  .wk{grid-template-columns:minmax(0,1fr)!important;overflow:visible}
+  .wk-col{min-height:0;padding:10px 12px}
+  .wk-col.past:not(.today){opacity:.75}
+  .wk-col h3{margin:0 0 6px}
+  .wk-nav{flex-wrap:wrap}
+  /* Tasks: the add box is one line until you start typing */
+  .add-task{grid-template-columns:minmax(0,1fr) auto!important}
+  .add-task:not(.open):not(:focus-within) #at-due,.add-task:not(.open):not(:focus-within) #at-where{display:none}
+  /* charts: readable labels, and a tap anywhere in a column counts */
+  .pg-b small,.pg-bars small{font-size:11px}
+  .pg-bars,.pg-mb{touch-action:pan-y}
+  .bk-l,.bk-ph,.bk-clash,.bk-c b i,.bk-row.bk-hd,.tr-bv,.tr-ax,.tr-rest,.tr-stats span,.pg-h3 small,.pg-pr small,.pg-pb span,.pg-pb small,.pg-yr.hd,.nu-ax small,.nu-sb span,.nu-mk i,.nu-pp i{font-size:12px}
+  .bk-bar small,.pg-strip small{font-size:11px}
+  /* bottom sheets sit above the keyboard and can be pulled down to close */
+  .modal{max-height:90vh;max-height:calc(100dvh - env(safe-area-inset-top) - 24px);overscroll-behavior:contain;transition:transform .2s ease}
+  .modal.dragging{transition:none}
+  .modal::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-8px auto 10px}
+  /* the + button steps aside while you scroll down or when it would cover a button */
+  .fab{transition:transform .2s ease,opacity .2s ease}
+  body.fab-off .fab{transform:translateY(24px) scale(.6);opacity:0;pointer-events:none}
+  /* pull to refresh */
+  .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);z-index:39;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card,var(--bg));box-shadow:var(--shadow-up,0 4px 14px rgba(0,0,0,.15));display:grid;place-items:center;color:var(--accent);opacity:0;transform:translateY(-60px);pointer-events:none}
+  .ptr svg{width:22px;height:22px}
+  .ptr.go svg{animation:ptrspin .8s linear infinite}
+  @keyframes ptrspin{to{transform:rotate(360deg)}}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.fab,.modal{transition:none}.ptr.go svg{animation:none}}
 </style>
 </head>
 <body>
@@ -2089,11 +2152,16 @@ class GitHubStore {
   }
   async list() {
     await this.restore();
+    // first open on a slow connection: show the notes saved on this device straight away and catch up in the background
+    const quick = this.files && !this.warm; this.warm = true;
     try {
-      let head = await this.headSha(); this.setOffline(false);
+      let head = await (quick ? Promise.race([this.headSha(), sleepMs(2500).then(() => { throw Object.assign(new Error('slow'), { slow: true }); })]) : this.headSha()); this.setOffline(false);
       if (this.pendingCount() && await this.flushPending()) head = await this.headSha();
       if (head !== this.head || !this.loaded) { await this.loadTree(head); this.loaded = true; }
-    } catch (e) { if (!isNetErr(e) || !this.files) throw e; this.setOffline(true); }
+    } catch (e) {
+      if (e.slow) { const again = () => S.busy ? setTimeout(again, 800) : rescan(); setTimeout(again, 300); return this.view(); }
+      if (!isNetErr(e) || !this.files) throw e; this.setOffline(true);
+    }
     return this.view();
   }
   async loadTree(head) {
@@ -4158,8 +4226,16 @@ function moveRow(dir) {
   return true;
 }
 const APP_NAME = 'Notebook';
-const APP_VERSION = '2026.12.08-weight';
+const APP_VERSION = '2026.12.09-phone';
 const CHANGES = [
+  { v: '2026.12.09-phone', title: 'Better on your phone', items: [
+    'The phone’s back gesture now goes back a page, and closes a sheet or the menu, instead of leaving Notebook. Pull a sheet down to close it.',
+    'Sheets stay above the keyboard, and the + button steps aside while you scroll down or when it would cover a button.',
+    'Bigger tick boxes and buttons. The tab strip on Training shows where it scrolls.',
+    'Training’s week, and Week, are now a list of days. Tasks shows 10 per group with Show all, and the add box is one line until you type.',
+    'Charts: tidier dates, bigger labels, and a tap anywhere near a bar picks it.',
+    'Notebook opens at once on a weak signal and catches up in the background. Pull down at the top of a page to sync. New versions offer a Reload.'
+  ] },
   { v: '2026.12.08-weight', title: 'Quick weigh-in', items: [
     'Quick capture has a Weight option: tap +, Weight, type the number and Save. It goes into today’s journal and shows on Progress and Nutrition.',
     'It shows your last weigh-in and goal as you type, and takes kg, lb or stone.',
@@ -4352,7 +4428,7 @@ function pageTitle(v) {
   if (v.name === 'note') { const n = S.notes.get(v.path); return n ? n.name : APP_NAME; }
   if (v.name === 'list') return v.sub ? v.sub.split('/').pop() : CAT_LABEL[v.cat] || APP_NAME;
   if (v.list && typeof slGet === 'function' && slGet(v.list)) return slGet(v.list).name;
-  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', nutrition: 'Nutrition', block: 'Marathon block', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
+  return { today: 'Today', week: 'Week', plan: 'Plan the week', time: 'Time spent', tasks: 'Tasks', notes: 'Notes', goals: 'Goals', training: 'Training', progress: 'Progress', nutrition: 'Nutrition', inbox: 'Inbox', done: 'Done', archive: 'Archive', areas: 'Areas', resources: 'Resources', block: 'Marathon block', shifts: 'Work and leave', review: 'Weekly review', month: 'Monthly review', timeline: 'Project timeline', search: 'Search', graph: 'Graph', decisions: 'Decisions', auto: 'Settings', bin: 'Bin' }[v.name] || APP_NAME;
 }
 function renderMobileChrome() {
   const t = $('.mbar .mb-name'); if (t) t.textContent = pageTitle(S.view);
@@ -4389,7 +4465,7 @@ function renderMain() {
   main.innerHTML = html;
   const vt = main.querySelector(':scope>.vtabs'), pg = vt && vt.nextElementSibling; if (vt && pg) pg.prepend(vt);
   if (!same && main.firstElementChild) main.firstElementChild.classList.add('enter');
-  decorateFolds(main); applyUI(); a11yPass(main);
+  decorateFolds(main); applyUI(); a11yPass(main); phonePass(main, same);
   if (v.name === 'auto') { settingsTabs(main); readUIFile().then(f => { const el = $('#ui-file-info'); if (el) el.textContent = f && f.savedAt ? `Last saved ${ago(Date.parse(f.savedAt))}${f.device === UI.deviceId ? ' from this computer' : ' from another computer'}.` : 'Nothing saved yet.'; }); }
   if (v.name === 'graph') graphMount();
   if (v.name === 'search' && !same) setTimeout(() => { const q = $('#sq-q'); if (q && document.activeElement !== q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, 0);
@@ -4428,7 +4504,7 @@ async function go(v, { push = true } = {}) {
   S.view = v; S.cur = v.name === 'note' ? v.path : null;
   if (S.cur) { UI.lastOpened = UI.lastOpened || {}; UI.lastOpened[S.cur] = Date.now(); const ks = Object.keys(UI.lastOpened); if (ks.length > 400) ks.sort((a, b) => UI.lastOpened[a] - UI.lastOpened[b]).slice(0, ks.length - 400).forEach(k => delete UI.lastOpened[k]); saveUI(); }
   if (S.cur) S.mode = startMode(S.notes.get(S.cur));
-  renderNav(); renderMain();
+  renderNav(); renderMain(); backSync();
 }
 async function refreshView() {
   renderNav();
@@ -5225,7 +5301,7 @@ function viewTasks() {
   const waiting = theyOwe ? {} : all.filter(t => t.who).reduce((m, t) => { for (const l of new Set(t.whos.map(labelOf))) (m[l] = m[l] || []).push(t); return m; }, {});
   const snoozed = allOpenTasks().filter(t => isSnoozed(t) && !t.someday && keep(t)).sort((a, b) => a.start.localeCompare(b.start)), someday = allOpenTasks().filter(t => t.someday && keep(t));
   const row = t => selMode ? `<label class="task-row selrow${sel.has(tkey(t)) ? ' on' : ''}"><input type="checkbox" data-act="tsel" data-k="${esc(tkey(t))}"${sel.has(tkey(t)) ? ' checked' : ''} aria-label="Select action"><div class="t"><span>${inline(t.raw)}</span><span class="src">${esc((S.notes.get(t.path) || {}).name || '')}</span></div></label>` : taskRow(t);
-  const LIM = 150, grpHtml = (label, ts, cls = '') => { if (!ts.length) return ''; const full = S.tAll && S.tAll[label], shown = full ? ts : ts.slice(0, LIM); return `<div class="grp ${cls}">${esc(label)}<span class="tag">${ts.length}</span>${selMode ? `<button class="btn small ghost" data-act="tsel-group" data-ks="${esc(ts.map(tkey).join('\n'))}">Select all</button>` : ''}</div><div class="list">${shown.map(row).join('')}</div>${ts.length > shown.length ? `<button class="btn small ghost" data-act="t-showall" data-g="${esc(label)}" style="margin:6px 0">Show all ${ts.length}</button>` : ''}`; };
+  const grpHtml = (label, ts, cls = '') => { if (!ts.length) return ''; const LIM = !isPhone() ? 150 : cls === 'over' || label === 'Today' ? 25 : 10, full = S.tAll && S.tAll[label], shown = full ? ts : ts.slice(0, LIM); return `<div class="grp ${cls}">${esc(label)}<span class="tag">${ts.length}</span>${selMode ? `<button class="btn small ghost" data-act="tsel-group" data-ks="${esc(ts.map(tkey).join('\n'))}">Select all</button>` : ''}</div><div class="list">${shown.map(row).join('')}</div>${ts.length > shown.length ? `<button class="btn small ghost" data-act="t-showall" data-g="${esc(label)}" style="margin:6px 0">Show all ${ts.length}</button>` : ''}`; };
   let main;
   if (f.group === 'project') { const g = groupBy(open, taskOwnerName); main = Object.keys(g).sort((a, b) => (a === 'Not linked to a project') - (b === 'Not linked to a project') || a.localeCompare(b)).map(k => grpHtml(k, g[k].sort(byPri))).join(''); }
   else if (f.group === 'person') { const g = {}; for (const t of open) { const ps = [...new Set((theyOwe ? t.whos || [] : t.mentions || []).map(labelOf))]; for (const p of (ps.length ? ps : ['No one linked'])) (g[p] = g[p] || []).push(t); } main = Object.keys(g).sort((a, b) => (a === 'No one linked') - (b === 'No one linked') || a.localeCompare(b)).map(k => grpHtml(k, g[k].sort(byPri))).join(''); }
@@ -5872,9 +5948,9 @@ function viewWeek(off) {
   const undated = open.filter(t => !t.due && !t.who).slice(0, 40);
   const label = `${days[0].getDate()} ${MONTHS[days[0].getMonth()].slice(0, 3)} to ${days[6].getDate()} ${MONTHS[days[6].getMonth()].slice(0, 3)} ${days[6].getFullYear()}`;
   return `<div class="page wide"><header class="page-head"><div><h1 class="sans">Week</h1><p class="sub">${label}. Drag an action onto a day to change its due date.</p></div>
-    <div class="wk-nav"><div class="seg" role="group" aria-label="View"><button data-act="week-view" data-v="timeline"${(UI.weekView || 'timeline') === 'timeline' ? ' class="on"' : ''}>Timeline</button><button data-act="week-view" data-v="columns"${UI.weekView === 'columns' ? ' class="on"' : ''}>Columns</button></div><button class="btn" data-act="week" data-off="${off - 1}">Previous</button><button class="btn${off === 0 ? ' primary' : ''}" data-act="week" data-off="0">This week</button><button class="btn" data-act="week" data-off="${off + 1}">Next</button></div></header>
+    <div class="wk-nav"><div class="seg" role="group" aria-label="View"><button data-act="week-view" data-v="timeline"${weekViewNow() === 'timeline' ? ' class="on"' : ''}>Timeline</button><button data-act="week-view" data-v="columns"${weekViewNow() === 'columns' ? ' class="on"' : ''}>${isPhone() ? 'Days' : 'Columns'}</button></div><button class="btn" data-act="week" data-off="${off - 1}">Previous</button><button class="btn${off === 0 ? ' primary' : ''}" data-act="week" data-off="0">This week</button><button class="btn" data-act="week" data-off="${off + 1}">Next</button></div></header>
     ${overdue.length ? `<div class="grp over">Overdue<span class="tag">${overdue.length}</span></div><div class="tray" style="margin-bottom:16px">${overdue.map(card).join('')}</div>` : ''}
-    ${(UI.weekView || 'timeline') === 'timeline' ? weekTimeline(days, open, card, today) : `<div class="wk">${cols}</div>`}
+    ${weekViewNow() === 'timeline' ? weekTimeline(days, open, card, today) : `<div class="wk">${cols}</div>`}
     <div class="grp">No date<span class="tag">${open.filter(t => !t.due && !t.who).length}</span></div>
     <div class="tray" data-drop="none">${undated.map(card).join('') || '<span class="none">Drop an action here to remove its due date.</span>'}</div></div>`;
 }
@@ -6928,7 +7004,7 @@ function viewProgress() {
   const weeks = range === 'all' ? null : range === '1y' ? 52 : 26, buckets = [];
   if (weeks) for (let i = weeks - 1; i >= 0; i--) { const ws = addDays(mondayOf(new Date()), -7 * i), a = ymd(ws), b = ymd(addDays(ws, 7)), rr = runs.filter(r => r.date >= a && r.date < b); buckets.push({ lbl: `${ws.getDate()} ${MONTHS[ws.getMonth()].slice(0, 3)}`, title: `Week of ${shortDate(ws)}`, km: rr.reduce((t, r) => t + r.km, 0), long: Math.max(0, ...rr.map(r => r.km)), n: rr.length, on: i === 0 }); }
   else if (runs.length) { const s = fromYmd(runs[0].date); for (let d = new Date(s.getFullYear(), s.getMonth(), 1); d <= new Date(); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) { const key = ymd(d).slice(0, 7), rr = runs.filter(r => r.date.startsWith(key)); buckets.push({ lbl: `${MONTHS[d.getMonth()].slice(0, 3)} ${String(d.getFullYear()).slice(2)}`, title: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`, km: rr.reduce((t, r) => t + r.km, 0), long: Math.max(0, ...rr.map(r => r.km)), n: rr.length, on: key === today.slice(0, 7) }); } }
-  const maxKm = Math.max(1, ...buckets.map(b => b.km)), every = Math.ceil(buckets.length / 8);
+  const maxKm = Math.max(1, ...buckets.map(b => b.km)), every = Math.ceil(buckets.length / (isPhone() ? 5 : 8));
   const bars = buckets.map((b, i) => { const t = `${b.title}: ${fmtKm(b.km)} km over ${plural(b.n, 'run')}${b.long ? `, longest ${fmtKm(b.long)} km` : ''}`;
     return `<button class="pg-b${b.on ? ' on' : ''}" data-act="pg-tip" data-for="fit" data-t="${esc(t)}" title="${esc(t)}" aria-label="${esc(t)}"><span class="pg-bc">${b.km ? `<span class="pg-bf" style="height:${(b.km / maxKm * 100).toFixed(1)}%"><span class="pg-bl" style="height:${(b.long / b.km * 100).toFixed(1)}%"></span></span>` : ''}</span><small>${(buckets.length - 1 - i) % every === 0 ? esc(b.lbl) : ''}</small></button>`; }).join('');
   const rangeSeg = `<span class="seg">${[['6m', '6 months'], ['1y', '1 year'], ['all', 'All']].map(([v, l]) => `<button data-act="pg-range" data-v="${v}"${range === v ? ' class="on"' : ''}>${l}</button>`).join('')}</span>`;
@@ -8646,7 +8722,7 @@ async function rescan(announce = false) {
       const a = document.activeElement;
       if (!modalOpen() && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMain();
     }
-    if (announce) toast('Refreshed from folder');
+    if (announce) toast(S.store.kind === 'github' ? 'Up to date with GitHub' : 'Refreshed from folder');
   } catch (e) { if (announce) toast('Could not read the folder. Reconnect it from “Change folder”.'); }
   finally { S.busy = false; }
 }
@@ -8991,7 +9067,7 @@ const ACT = {
   wip() { wipDialog(); },
   'fresh-skip'() { UI.freshSkip = ymd(); saveUI(); renderMain(); },
   'ics-import'() { importIcs(); },
-  'week-view'(el) { UI.weekView = el.dataset.v; saveUI(); renderMain(); },
+  'week-view'(el) { if (isPhone()) UI.weekViewPhone = el.dataset.v; else UI.weekView = el.dataset.v; saveUI(); renderMain(); },
   week(el) { go({ name: 'week', off: +el.dataset.off || 0 }); },
   'wk-fold'(el) { UI.wkFold = UI.wkFold || {}; const k = el.dataset.day; if (UI.wkFold[k]) delete UI.wkFold[k]; else UI.wkFold[k] = 1; saveUI(); renderMain(); },
   'wk-more'(el) { const c = el.closest('.wk-task'); c.classList.toggle('open'); el.textContent = c.classList.contains('open') ? 'Less' : 'More'; },
@@ -9428,6 +9504,136 @@ async function boot() {
 }
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.tf-more') && !window.matchMedia('(min-width:761px)').matches) UI.tfOpen = e.target.open; }, true);
 // hosted copy: keep the app itself on the device so it opens with no signal
+// ---------- phone: back gesture, sheets, the + button, pull to refresh, charts ----------
+function isPhone() { return window.matchMedia('(max-width:760px)').matches; }
+function weekViewNow() { return isPhone() ? (UI.weekViewPhone || 'columns') : (UI.weekView || 'timeline'); }
+// after each page render: hide a page title that only repeats the top bar, show the current tab in the tab strip
+function phonePass(main, same) {
+  const h = main.querySelector('.page-head h1'); if (h) h.classList.toggle('ph-dup', h.textContent.trim() === pageTitle(S.view));
+  const vt = main.querySelector('.vtabs');
+  if (vt) {
+    const on = vt.querySelector('button.on'); if (on && !same) vt.scrollLeft = Math.max(0, on.offsetLeft - 16 - (vt.clientWidth - on.offsetWidth) / 3);
+    const edge = () => vt.classList.toggle('at-end', vt.scrollLeft + vt.clientWidth >= vt.scrollWidth - 4); edge(); vt.addEventListener('scroll', edge, { passive: true });
+  }
+  if (isPhone()) requestAnimationFrame(fabCheck);
+}
+// Android's back gesture: one history entry stands in for "something to go back to" (an open sheet, the menu, an earlier page).
+// Back closes the top thing or goes back a page; with nothing left, the next back leaves the app as usual.
+const BK = { armed: !!(history.state && history.state.nbBack), skip: 0 };
+const overlayOpen = () => modalOpen() || document.body.classList.contains('m-nav') || !!$('.pop-menu') || !!$('.peek');
+function backNeeded() { return overlayOpen() || (S.hist && S.hist.length > 0); }
+function backSync() {
+  clearTimeout(BK.t);
+  BK.t = setTimeout(() => {
+    if (!S.view) return;
+    if (BK.skip) return backSync(); // a back of our own is still on its way
+    if (backNeeded() && !BK.armed) { history.pushState({ nbBack: 1 }, ''); BK.armed = true; }
+    else if (!backNeeded() && BK.armed && history.state && history.state.nbBack) { BK.skip++; BK.armed = false; history.back(); }
+  }, 60);
+}
+window.addEventListener('popstate', () => {
+  BK.armed = !!(history.state && history.state.nbBack);
+  if (BK.skip) { BK.skip--; backSync(); return; }
+  if (BK.armed) return; // moved forward onto our entry again
+  if (modalOpen()) closeModal(null);
+  else if (document.body.classList.contains('m-nav')) document.body.classList.remove('m-nav');
+  else if ($('.pop-menu') || $('.peek')) { closeNoteMenu(); hidePeek(); }
+  else if (S.hist && S.hist.length) ACT.back();
+  backSync();
+});
+new MutationObserver(backSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+document.addEventListener('DOMContentLoaded', () => { const r = $('#modal-root'); if (r) new MutationObserver(backSync).observe(r, { attributes: true, attributeFilter: ['class'] }); });
+// sheets: pull the top of a sheet down to close it
+(() => {
+  let d = null;
+  document.addEventListener('touchstart', e => {
+    const m = e.target.closest && e.target.closest('#modal-root .modal'); if (!m || !isPhone() || e.touches.length > 1) { d = null; return; }
+    const top = m.getBoundingClientRect().top, y = e.touches[0].clientY;
+    if (m.scrollTop > 0 && y - top > 56) { d = null; return; } // scrolling the sheet's content, not dragging it
+    if (e.target.closest('textarea,input,select,[contenteditable]') && y - top > 56) { d = null; return; }
+    d = { m, y0: y, dy: 0 };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!d) return; d.dy = Math.max(0, e.touches[0].clientY - d.y0);
+    if (d.dy > 6) { d.m.classList.add('dragging'); d.m.style.transform = `translateX(-50%) translateY(${d.dy}px)`; }
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!d) return; const { m, dy } = d; d = null; m.classList.remove('dragging');
+    if (dy > 110) { m.style.transform = 'translateX(-50%) translateY(100%)'; setTimeout(() => { if (document.contains(m)) closeModal(null); }, 160); }
+    else m.style.transform = '';
+  }, { passive: true });
+})();
+// the + button: out of the way while scrolling down, and whenever it would sit on top of a button or field
+function fabCheck() {
+  const f = $('.fab'); if (!f || !isPhone()) return;
+  const r = f.getBoundingClientRect(); if (!r.width) return;
+  const was = f.style.visibility; f.style.visibility = 'hidden'; // look underneath it
+  let hit = false;
+  const xs = [r.left - 4, r.left + r.width / 2, r.right - 4], ys = [r.top - 4, r.top + r.height / 2, r.bottom - 4];
+  for (const [x, y] of xs.flatMap(x => ys.map(y => [x, y]))) {
+    const el = document.elementFromPoint(x, y);
+    if (el && el.closest('.btn:not(.fab),input:not([type=checkbox]):not([type=radio]),select,textarea') && !el.closest('.tabbar')) { hit = true; break; } // a button or field, not the ••• of a list row
+  }
+  f.style.visibility = was;
+  FAB.cover = hit; fabApply();
+}
+const FAB = { down: false, cover: false, y: 0 };
+function fabApply() { document.body.classList.toggle('fab-off', FAB.down || FAB.cover); }
+window.addEventListener('scroll', () => {
+  if (!isPhone()) return;
+  const y = window.scrollY, dy = y - FAB.y; FAB.y = y;
+  if (Math.abs(dy) > 4) { FAB.down = dy > 0 && y > 80; fabApply(); }
+  clearTimeout(FAB.t); FAB.t = setTimeout(fabCheck, 140);
+}, { passive: true });
+window.addEventListener('resize', () => { clearTimeout(FAB.t); FAB.t = setTimeout(fabCheck, 200); });
+// pull down from the top of a page to sync with GitHub (or the folder)
+(() => {
+  let p = null, el = null;
+  const ind = () => el || (el = Object.assign(document.createElement('div'), { className: 'ptr', innerHTML: svg('<path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/>') })) && (document.body.appendChild(el), el);
+  document.addEventListener('touchstart', e => {
+    p = null;
+    if (!isPhone() || window.scrollY > 0 || overlayOpen() || e.touches.length > 1 || !S.store || !S.view || S.view.name === 'note') return;
+    if (e.target.closest('textarea,input,select,[contenteditable],.vtabs,.pg-bars,.pg-mb,.wt')) return;
+    p = { y0: e.touches[0].clientY, x0: e.touches[0].clientX, dy: 0 };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!p) return; const t = e.touches[0]; p.dy = t.clientY - p.y0;
+    if (Math.abs(t.clientX - p.x0) > Math.abs(p.dy) || window.scrollY > 0) { p = null; if (el) el.style.opacity = 0; return; }
+    const k = Math.min(1, Math.max(0, p.dy) / 90), i = ind(); i.classList.remove('go');
+    i.style.transition = 'none'; i.style.opacity = k; i.style.transform = `translateY(${-60 + k * 60}px) rotate(${k * 270}deg)`;
+  }, { passive: true });
+  document.addEventListener('touchend', async () => {
+    if (!p) return; const pulled = p.dy >= 90; p = null; const i = ind();
+    i.style.transition = 'transform .2s ease,opacity .2s ease';
+    if (!pulled) { i.style.opacity = 0; i.style.transform = 'translateY(-60px)'; return; }
+    i.style.transform = 'translateY(0)'; i.classList.add('go');
+    try { await syncNow(); } finally { i.classList.remove('go'); i.style.opacity = 0; i.style.transform = 'translateY(-60px)'; }
+  }, { passive: true });
+})();
+// charts: a tap in the gap between bars picks the nearest bar, and sliding a finger along the fitness chart moves through the weeks
+function nearestBar(box, x) { let best = null, bd = 1e9; for (const b of box.querySelectorAll(':scope > button')) { const r = b.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x); if (d < bd) { bd = d; best = b; } } return best; }
+document.addEventListener('click', e => {
+  const box = e.target.matches && e.target.matches('.pg-bars,.pg-mb') ? e.target : null; if (!box) return;
+  const b = nearestBar(box, e.clientX); if (b) { e.stopPropagation(); b.click(); }
+}, true);
+(() => {
+  let box = null, last = null;
+  document.addEventListener('pointerdown', e => { box = e.pointerType === 'touch' && e.target.closest ? e.target.closest('.pg-bars') : null; last = null; }, { passive: true });
+  document.addEventListener('pointermove', e => { if (!box || e.pointerType !== 'touch') return; const b = nearestBar(box, e.clientX); if (b && b !== last) { last = b; b.click(); } }, { passive: true });
+  document.addEventListener('pointerup', () => { box = null; }, { passive: true });
+  document.addEventListener('pointercancel', () => { box = null; }, { passive: true });
+})();
+// Tasks: show the date and "add to" boxes once there's something typed
+document.addEventListener('input', e => { if (e.target.id === 'at-text') { const a = e.target.closest('.add-task'); if (a) a.classList.toggle('open', !!e.target.value.trim()); } });
+// a field the keyboard would cover scrolls into view once the keyboard is up
+document.addEventListener('focusin', e => {
+  if (!isPhone() || !e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')) return;
+  setTimeout(() => { if (document.activeElement === e.target) e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 350);
+});
+// the app updated itself in the background: offer to load the new version
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  if (e.data && e.data.type === 'nb-updated' && !S.updToast) { S.updToast = true; toast('A new version of Notebook is ready', { label: 'Reload', fn: async () => { await flushSave(); location.reload(); } }); }
+});
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
 setInterval(tick, 30000);
 setInterval(() => {
